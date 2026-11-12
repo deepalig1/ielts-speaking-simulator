@@ -1,0 +1,632 @@
+{
+ "A01": {
+  "points": [
+   {
+    "id": "p1",
+    "covered": true,
+    "developed": true,
+    "evidence": "my uncle Ravi, who is my father's younger brother"
+   },
+   {
+    "id": "p2",
+    "covered": true,
+    "developed": true,
+    "evidence": "how to manage a monthly budget"
+   },
+   {
+    "id": "p3",
+    "covered": true,
+    "developed": true,
+    "evidence": "he asked me to write down every rupee I spent"
+   },
+   {
+    "id": "p4",
+    "covered": true,
+    "developed": true,
+    "evidence": "this skill has been so useful is that when I moved to Canada"
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "Can you add more details about your uncle's background?",
+   "What specific techniques did he use to teach you budgeting?",
+   "How did you feel when you realized your spending habits?"
+  ]
+ },
+ "A02": {
+  "points": [
+   {
+    "id": "p1",
+    "covered": true,
+    "developed": false,
+    "evidence": "My friend. Her name is Meera."
+   },
+   {
+    "id": "p2",
+    "covered": true,
+    "developed": true,
+    "evidence": "She taught me cooking."
+   },
+   {
+    "id": "p3",
+    "covered": false,
+    "developed": false,
+    "evidence": ""
+   },
+   {
+    "id": "p4",
+    "covered": true,
+    "developed": true,
+    "evidence": "It saves money. Also food from outside is not healthy."
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "partly_linked",
+  "hints": [
+   "How did Meera teach you cooking?",
+   "Can you share a specific cooking experience with Meera?",
+   "What other benefits have you found from cooking?"
+  ]
+ },
+ "A03": {
+  "points": [
+   {
+    "id": "p1",
+    "covered": true,
+    "developed": true,
+    "evidence": "I would like to describe Mrs. Lin, who lives two floors below me"
+   },
+   {
+    "id": "p2",
+    "covered": true,
+    "developed": true,
+    "evidence": "I first met her in the elevator a few weeks after I moved in"
+   },
+   {
+    "id": "p3",
+    "covered": true,
+    "developed": true,
+    "evidence": "she runs a small book exchange near the mailboxes"
+   },
+   {
+    "id": "p4",
+    "covered": true,
+    "developed": true,
+    "evidence": "I admire her mainly because she makes a big building feel like a village"
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "Can you add more details about your first meeting with Mrs. Lin?",
+   "What specific impact has Mrs. Lin had on your community?",
+   "How has Mrs. Lin inspired you personally beyond wanting to be like her?"
+  ]
+ },
+ "A04": {
+  "points": [
+   {
+    "id": "p1",
+    "covered": true,
+    "developed": false,
+    "evidence": "a man in my street, he has a small grocery shop."
+   },
+   {
+    "id": "p2",
+    "covered": true,
+    "developed": true,
+    "evidence": "I know him since five years because I buy milk and bread from him almost every day."
+   },
+   {
+    "id": "p3",
+    "covered": true,
+    "developed": true,
+    "evidence": "he delivered groceries to old people's houses, so they did not need to go outside."
+   },
+   {
+    "id": "p4",
+    "covered": true,
+    "developed": true,
+    "evidence": "he is very friendly and he always remembers my name."
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "Can you add more details about your relationship with him?",
+   "What specific actions show why you admire him?",
+   "Could you explain how his actions impact the community?"
+  ]
+ },
+ "A05": {
+  "points": [
+   {
+    "id": "p1",
+    "covered": true,
+    "developed": true,
+    "evidence": "came from my manager at my first job"
+   },
+   {
+    "id": "p2",
+    "covered": true,
+    "developed": true,
+    "evidence": "she told me that I should stop saying yes to every task"
+   },
+   {
+    "id": "p3",
+    "covered": true,
+    "developed": true,
+    "evidence": "I started asking my team lead to rank my tasks every Monday"
+   },
+   {
+    "id": "p4",
+    "covered": true,
+    "developed": true,
+    "evidence": "it worked out really well. My work quality improved"
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "Can you add more details about your manager's background?",
+   "What specific tasks did you prioritize after the advice?",
+   "How did your colleagues react to your changes in task management?"
+  ]
+ },
+ "A06": {
+  "points": [
+   {
+    "id": "p1",
+    "covered": true,
+    "developed": false,
+    "evidence": "My father gave me advice."
+   },
+   {
+    "id": "p2",
+    "covered": true,
+    "developed": true,
+    "evidence": "He said I should study engineering."
+   },
+   {
+    "id": "p3",
+    "covered": true,
+    "developed": true,
+    "evidence": "Then I chose engineering."
+   },
+   {
+    "id": "p4",
+    "covered": false,
+    "developed": false,
+    "evidence": ""
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "partly_linked",
+  "hints": [
+   "What was the outcome after you chose engineering?",
+   "Can you explain how studying engineering has worked out for you?",
+   "What specific benefits have you experienced from following your father's advice?"
+  ]
+ },
+ "A07": {
+  "points": [
+   {
+    "id": "p1",
+    "covered": true,
+    "developed": true,
+    "evidence": "the waterfront park near the lake in my city"
+   },
+   {
+    "id": "p2",
+    "covered": true,
+    "developed": true,
+    "evidence": "The park has a long wooden boardwalk, a big lawn and a few food trucks"
+   },
+   {
+    "id": "p3",
+    "covered": true,
+    "developed": true,
+    "evidence": "families have picnics on the grass, teenagers skateboard, and older people walk along the water"
+   },
+   {
+    "id": "p4",
+    "covered": true,
+    "developed": true,
+    "evidence": "it is completely free, which matters when everything in the city is expensive"
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "Can you add more details about the park's appearance?",
+   "What specific activities do people enjoy at the park?",
+   "Why do you think the park attracts such a diverse crowd?"
+  ]
+ },
+ "A08": {
+  "points": [
+   {
+    "id": "p1",
+    "covered": true,
+    "developed": false,
+    "evidence": "The park is near my house."
+   },
+   {
+    "id": "p2",
+    "covered": true,
+    "developed": true,
+    "evidence": "It has many trees and benches and a small lake."
+   },
+   {
+    "id": "p3",
+    "covered": false,
+    "developed": false,
+    "evidence": ""
+   },
+   {
+    "id": "p4",
+    "covered": false,
+    "developed": false,
+    "evidence": ""
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "partly_linked",
+  "hints": [
+   "What activities do people do in the park?",
+   "Can you explain why the park is popular?",
+   "What other details can you add about the park's appearance?"
+  ]
+ },
+ "A09": {
+  "points": [
+   {
+    "id": "p1",
+    "covered": true,
+    "developed": false,
+    "evidence": "I visited Montreal for a long weekend"
+   },
+   {
+    "id": "p2",
+    "covered": true,
+    "developed": true,
+    "evidence": "mainly because we had a holiday and the train ticket was cheap"
+   },
+   {
+    "id": "p3",
+    "covered": true,
+    "developed": true,
+    "evidence": "I expected it to be like a smaller Toronto"
+   },
+   {
+    "id": "p4",
+    "covered": true,
+    "developed": true,
+    "evidence": "the old part of the city has narrow stone streets and old churches"
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "Can you add more details about your trip to Montreal?",
+   "What specific experiences made you realize it was different?",
+   "How did the food differ from your expectations?"
+  ]
+ },
+ "A10": {
+  "points": [
+   {
+    "id": "p1",
+    "covered": true,
+    "developed": false,
+    "evidence": "I went to Goa with my family."
+   },
+   {
+    "id": "p2",
+    "covered": true,
+    "developed": true,
+    "evidence": "We went in December two years ago for holiday."
+   },
+   {
+    "id": "p3",
+    "covered": true,
+    "developed": true,
+    "evidence": "It was very crowded. There were many tourists."
+   },
+   {
+    "id": "p4",
+    "covered": true,
+    "developed": true,
+    "evidence": "The beaches were dirty in some places."
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "Can you add more details about your trip to Goa?",
+   "What specific expectations did you have before visiting?",
+   "How did the experience differ from your expectations?"
+  ]
+ },
+ "A11": {
+  "points": [
+   {
+    "id": "p1",
+    "covered": true,
+    "developed": false,
+    "evidence": "a small desk in the corner of my bedroom"
+   },
+   {
+    "id": "p2",
+    "covered": true,
+    "developed": true,
+    "evidence": "I only keep my laptop, a lamp, a notebook and one small plant"
+   },
+   {
+    "id": "p3",
+    "covered": true,
+    "developed": true,
+    "evidence": "I usually use it early in the morning before work"
+   },
+   {
+    "id": "p4",
+    "covered": true,
+    "developed": true,
+    "evidence": "it helps me focus for a few reasons"
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "Can you add more details about your bedroom location?",
+   "What specific distractions do you avoid by keeping fewer items?",
+   "Can you explain more about how the desk setup helps you focus?"
+  ]
+ },
+ "A12": {
+  "points": [
+   {
+    "id": "p1",
+    "covered": true,
+    "developed": false,
+    "evidence": "I study in the library near my house."
+   },
+   {
+    "id": "p2",
+    "covered": true,
+    "developed": true,
+    "evidence": "There are many books and computers. Also there are big tables."
+   },
+   {
+    "id": "p3",
+    "covered": true,
+    "developed": true,
+    "evidence": "I go there on Saturday. Sometimes I go on Sunday also."
+   },
+   {
+    "id": "p4",
+    "covered": false,
+    "developed": false,
+    "evidence": ""
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "What specific features of the library help you focus?",
+   "Can you share a personal experience of studying there?",
+   "Why do you prefer this library over other places?"
+  ]
+ },
+ "A13": {
+  "points": [
+   {
+    "id": "p1",
+    "covered": true,
+    "developed": true,
+    "evidence": "I had to learn the company's accounting software"
+   },
+   {
+    "id": "p2",
+    "covered": true,
+    "developed": true,
+    "evidence": "my manager wanted me to close the month-end reports by Friday"
+   },
+   {
+    "id": "p3",
+    "covered": true,
+    "developed": true,
+    "evidence": "I watched the company's training videos during lunch"
+   },
+   {
+    "id": "p4",
+    "covered": true,
+    "developed": true,
+    "evidence": "I felt very stressed in the first two days"
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "Can you add more details about the software you learned?",
+   "What specific tasks did you practice with the software?",
+   "How did your feelings change throughout the experience?"
+  ]
+ },
+ "A14": {
+  "points": [
+   {
+    "id": "p1",
+    "covered": true,
+    "developed": false,
+    "evidence": "I had to learn driving very quick."
+   },
+   {
+    "id": "p2",
+    "covered": true,
+    "developed": true,
+    "evidence": "Because I got job and the office was far."
+   },
+   {
+    "id": "p3",
+    "covered": true,
+    "developed": true,
+    "evidence": "I learned in two weeks."
+   },
+   {
+    "id": "p4",
+    "covered": true,
+    "developed": true,
+    "evidence": "It was difficult."
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "Can you add more details about why you needed to learn driving quickly?",
+   "What specific methods did you use to learn driving in two weeks?",
+   "How did you feel during the learning process or after you learned?"
+  ]
+ },
+ "A15": {
+  "points": [
+   {
+    "id": "p1",
+    "covered": true,
+    "developed": true,
+    "evidence": "A celebration I really enjoyed was Diwali last year"
+   },
+   {
+    "id": "p2",
+    "covered": true,
+    "developed": true,
+    "evidence": "It took place at my friend's house in Brampton"
+   },
+   {
+    "id": "p3",
+    "covered": true,
+    "developed": true,
+    "evidence": "We decorated the house with lights and candles"
+   },
+   {
+    "id": "p4",
+    "covered": true,
+    "developed": true,
+    "evidence": "I enjoyed it so much because I had been feeling homesick"
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "Can you add more details about the decorations or food?",
+   "What specific activities did you enjoy the most during the celebration?",
+   "How did meeting new friends impact your experience of the celebration?"
+  ]
+ },
+ "A16": {
+  "points": [
+   {
+    "id": "p1",
+    "covered": true,
+    "developed": false,
+    "evidence": "The celebration was my cousin wedding."
+   },
+   {
+    "id": "p2",
+    "covered": true,
+    "developed": true,
+    "evidence": "It was in Delhi. There were three hundred guests."
+   },
+   {
+    "id": "p3",
+    "covered": true,
+    "developed": true,
+    "evidence": "There was music and dancing. The food was very tasty."
+   },
+   {
+    "id": "p4",
+    "covered": false,
+    "developed": false,
+    "evidence": ""
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "What specific details made the wedding enjoyable for you?",
+   "Can you explain why the food and music were important?",
+   "What emotions did you feel during the celebration?"
+  ]
+ },
+ "A17": {
+  "points": [
+   {
+    "id": "p1",
+    "covered": true,
+    "developed": true,
+    "evidence": "whether to move abroad."
+   },
+   {
+    "id": "p2",
+    "covered": true,
+    "developed": true,
+    "evidence": "I was sure I would stay in India"
+   },
+   {
+    "id": "p3",
+    "covered": true,
+    "developed": true,
+    "evidence": "a conversation with a former colleague"
+   },
+   {
+    "id": "p4",
+    "covered": true,
+    "developed": true,
+    "evidence": "it has been hard to be far from my parents"
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "Can you add more details about your feelings before the change?",
+   "What specific opportunities did your colleague mention that influenced you?",
+   "How exactly has your confidence changed since moving abroad?"
+  ]
+ },
+ "A18": {
+  "points": [
+   {
+    "id": "p1",
+    "covered": true,
+    "developed": false,
+    "evidence": "I changed my mind about vegetarian food."
+   },
+   {
+    "id": "p2",
+    "covered": true,
+    "developed": true,
+    "evidence": "Before I thought vegetarian food is boring."
+   },
+   {
+    "id": "p3",
+    "covered": true,
+    "developed": true,
+    "evidence": "I feel more healthy. I also save some money."
+   },
+   {
+    "id": "p4",
+    "covered": true,
+    "developed": true,
+    "evidence": "Vegetarian food is very tasty if you cook with spices."
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "What specific reasons made you think vegetarian food was boring?",
+   "Can you share a specific experience that changed your mind?",
+   "How has your health improved since you started eating vegetarian food?"
+  ]
+ }
+}

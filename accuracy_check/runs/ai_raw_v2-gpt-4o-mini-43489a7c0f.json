@@ -1,0 +1,675 @@
+{
+ "A01": {
+  "points": [
+   {
+    "id": "p1",
+    "cover_quote": "my uncle Ravi, who is my father's younger brother",
+    "covered": true,
+    "detail_quote": "works as an accountant",
+    "developed": false
+   },
+   {
+    "id": "p2",
+    "cover_quote": "how to manage a monthly budget",
+    "covered": true,
+    "detail_quote": "one of the most useful skills I have",
+    "developed": false
+   },
+   {
+    "id": "p3",
+    "cover_quote": "he asked me to write down every rupee I spent",
+    "covered": true,
+    "detail_quote": "he showed me how to divide my income into needs, wants and savings",
+    "developed": true
+   },
+   {
+    "id": "p4",
+    "cover_quote": "this skill has been so useful",
+    "covered": true,
+    "detail_quote": "I never ran out of money, and I even managed to save for my IELTS fee",
+    "developed": true
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "What specific details can you add about your uncle Ravi's background or personality?",
+   "Can you explain more about how you felt during the budgeting process?",
+   "Try to connect your ideas more explicitly to improve the flow of your answer."
+  ]
+ },
+ "A02": {
+  "points": [
+   {
+    "id": "p1",
+    "cover_quote": "Her name is Meera.",
+    "covered": true,
+    "detail_quote": "The person is my friend.",
+    "developed": false
+   },
+   {
+    "id": "p2",
+    "cover_quote": "She taught me cooking.",
+    "covered": true,
+    "detail_quote": "I can cook dal and rice now.",
+    "developed": true
+   },
+   {
+    "id": "p3",
+    "cover_quote": "",
+    "covered": false,
+    "detail_quote": "",
+    "developed": false
+   },
+   {
+    "id": "p4",
+    "cover_quote": "Cooking is useful.",
+    "covered": true,
+    "detail_quote": "It saves money. Also food from outside is not healthy.",
+    "developed": true
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "partly_linked",
+  "hints": [
+   "How did Meera teach you cooking?",
+   "Can you explain more about why cooking is useful?",
+   "Try to connect your ideas more clearly."
+  ]
+ },
+ "A03": {
+  "points": [
+   {
+    "id": "p1",
+    "cover_quote": "Mrs. Lin, who lives two floors below me",
+    "covered": true,
+    "detail_quote": "I first met her in the elevator a few weeks after I moved in",
+    "developed": true
+   },
+   {
+    "id": "p2",
+    "cover_quote": "I first met her in the elevator",
+    "covered": true,
+    "detail_quote": "she invited me to a potluck that she organises",
+    "developed": true
+   },
+   {
+    "id": "p3",
+    "cover_quote": "she runs a small book exchange near the mailboxes",
+    "covered": true,
+    "detail_quote": "during the winter she checks on the elderly residents who live alone",
+    "developed": true
+   },
+   {
+    "id": "p4",
+    "cover_quote": "I admire her mainly because she makes a big building feel like a village",
+    "covered": true,
+    "detail_quote": "she connects people, and that is why I would like to be a bit more like her",
+    "developed": true
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": []
+ },
+ "A04": {
+  "points": [
+   {
+    "id": "p1",
+    "cover_quote": "There is a man in my street",
+    "covered": true,
+    "detail_quote": "he has a small grocery shop",
+    "developed": true
+   },
+   {
+    "id": "p2",
+    "cover_quote": "I know him since five years",
+    "covered": true,
+    "detail_quote": "because I buy milk and bread from him almost every day",
+    "developed": true
+   },
+   {
+    "id": "p3",
+    "cover_quote": "he delivered groceries to old people's houses",
+    "covered": true,
+    "detail_quote": "Sometimes he gives free fruits to children who come with their parents",
+    "developed": true
+   },
+   {
+    "id": "p4",
+    "cover_quote": "He is very friendly",
+    "covered": true,
+    "detail_quote": "he always remembers my name",
+    "developed": true
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": []
+ },
+ "A05": {
+  "points": [
+   {
+    "id": "p1",
+    "cover_quote": "came from my manager at my first job",
+    "covered": true,
+    "detail_quote": "a software company in Pune",
+    "developed": false
+   },
+   {
+    "id": "p2",
+    "cover_quote": "she told me that I should stop saying yes to every task",
+    "covered": true,
+    "detail_quote": "instead learn to ask which task was the priority",
+    "developed": true
+   },
+   {
+    "id": "p3",
+    "cover_quote": "I started asking my team lead to rank my tasks",
+    "covered": true,
+    "detail_quote": "I also began to say clearly when a deadline was not realistic",
+    "developed": true
+   },
+   {
+    "id": "p4",
+    "cover_quote": "it worked out really well",
+    "covered": true,
+    "detail_quote": "my work quality improved, I made fewer mistakes",
+    "developed": true
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "Can you explain more about how you felt after following the advice?"
+  ]
+ },
+ "A06": {
+  "points": [
+   {
+    "id": "p1",
+    "cover_quote": "My father gave me advice.",
+    "covered": true,
+    "detail_quote": "He works in a bank for twenty years.",
+    "developed": false
+   },
+   {
+    "id": "p2",
+    "cover_quote": "He said I should study engineering.",
+    "covered": true,
+    "detail_quote": "He said engineering has good jobs.",
+    "developed": true
+   },
+   {
+    "id": "p3",
+    "cover_quote": "Then I chose engineering.",
+    "covered": true,
+    "detail_quote": "My friends were studying business. I was confused.",
+    "developed": true
+   },
+   {
+    "id": "p4",
+    "cover_quote": "",
+    "covered": false,
+    "detail_quote": "",
+    "developed": false
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "What was the outcome after you chose engineering?"
+  ]
+ },
+ "A07": {
+  "points": [
+   {
+    "id": "p1",
+    "cover_quote": "the waterfront park near the lake in my city",
+    "covered": true,
+    "detail_quote": "It's about ten minutes from downtown, so lots of people can get there easily by bus or bike.",
+    "developed": true
+   },
+   {
+    "id": "p2",
+    "cover_quote": "The park has a long wooden boardwalk, a big lawn and a few food trucks",
+    "covered": true,
+    "detail_quote": "",
+    "developed": false
+   },
+   {
+    "id": "p3",
+    "cover_quote": "People do many things there",
+    "covered": true,
+    "detail_quote": "families have picnics on the grass, teenagers skateboard, and older people walk along the water",
+    "developed": true
+   },
+   {
+    "id": "p4",
+    "cover_quote": "I think it is popular for several reasons",
+    "covered": true,
+    "detail_quote": "it is completely free, which matters when everything in the city is expensive",
+    "developed": false
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "What does the park look like? Can you add more details about its appearance?",
+   "Why do you think it is popular? Can you explain more reasons?"
+  ]
+ },
+ "A08": {
+  "points": [
+   {
+    "id": "p1",
+    "cover_quote": "The park is near my house.",
+    "covered": true,
+    "detail_quote": "",
+    "developed": false
+   },
+   {
+    "id": "p2",
+    "cover_quote": "It has many trees and benches and a small lake.",
+    "covered": true,
+    "detail_quote": "The grass is very green in summer. The trees are very tall.",
+    "developed": true
+   },
+   {
+    "id": "p3",
+    "cover_quote": "",
+    "covered": false,
+    "detail_quote": "",
+    "developed": false
+   },
+   {
+    "id": "p4",
+    "cover_quote": "",
+    "covered": false,
+    "detail_quote": "",
+    "developed": false
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "partly_linked",
+  "hints": [
+   "What do people do in the park?",
+   "Can you explain why the park is popular?",
+   "Try to connect your ideas more clearly."
+  ]
+ },
+ "A09": {
+  "points": [
+   {
+    "id": "p1",
+    "cover_quote": "I visited Montreal",
+    "covered": true,
+    "detail_quote": "The old part of the city has narrow stone streets and old churches",
+    "developed": true
+   },
+   {
+    "id": "p2",
+    "cover_quote": "I went there... because we had a holiday",
+    "covered": true,
+    "detail_quote": "I visited Montreal for a long weekend with two friends",
+    "developed": true
+   },
+   {
+    "id": "p3",
+    "cover_quote": "I expected it to be like a smaller Toronto",
+    "covered": true,
+    "detail_quote": "I had only seen a few photos of the downtown area",
+    "developed": true
+   },
+   {
+    "id": "p4",
+    "cover_quote": "it was very different",
+    "covered": true,
+    "detail_quote": "the food was also different, for example we tried poutine and bagels",
+    "developed": true
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": []
+ },
+ "A10": {
+  "points": [
+   {
+    "id": "p1",
+    "cover_quote": "I went to Goa with my family.",
+    "covered": true,
+    "detail_quote": "",
+    "developed": false
+   },
+   {
+    "id": "p2",
+    "cover_quote": "We went in December two years ago for holiday.",
+    "covered": true,
+    "detail_quote": "",
+    "developed": false
+   },
+   {
+    "id": "p3",
+    "cover_quote": "It was very crowded.",
+    "covered": false,
+    "detail_quote": "",
+    "developed": false
+   },
+   {
+    "id": "p4",
+    "cover_quote": "The beaches were dirty in some places.",
+    "covered": true,
+    "detail_quote": "It was a nice trip but crowded.",
+    "developed": false
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "listed",
+  "hints": [
+   "What did you expect the place to be like?",
+   "Can you add more details about why it was different from your expectations?",
+   "Try to connect your ideas more clearly for better flow."
+  ]
+ },
+ "A11": {
+  "points": [
+   {
+    "id": "p1",
+    "cover_quote": "a small desk in the corner of my bedroom",
+    "covered": true,
+    "detail_quote": "next to the window",
+    "developed": false
+   },
+   {
+    "id": "p2",
+    "cover_quote": "my laptop, a lamp, a notebook and one small plant",
+    "covered": true,
+    "detail_quote": "I find that too many things distract me",
+    "developed": false
+   },
+   {
+    "id": "p3",
+    "cover_quote": "I usually use it early in the morning",
+    "covered": true,
+    "detail_quote": "from about six to seven thirty, and sometimes on Sunday afternoons",
+    "developed": true
+   },
+   {
+    "id": "p4",
+    "cover_quote": "it helps me focus for a few reasons",
+    "covered": true,
+    "detail_quote": "the window gives natural light, so I feel awake instead of sleepy",
+    "developed": true
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "What else is in the room that helps you study?",
+   "Can you explain more about why the desk setup helps you focus?",
+   "Try to connect your ideas more clearly with linking words."
+  ]
+ },
+ "A12": {
+  "points": [
+   {
+    "id": "p1",
+    "cover_quote": "I study in the library near my house.",
+    "covered": true,
+    "detail_quote": "",
+    "developed": false
+   },
+   {
+    "id": "p2",
+    "cover_quote": "There are many books and computers.",
+    "covered": true,
+    "detail_quote": "Also there are big tables.",
+    "developed": true
+   },
+   {
+    "id": "p3",
+    "cover_quote": "I go there on Saturday.",
+    "covered": true,
+    "detail_quote": "Sometimes I go on Sunday also.",
+    "developed": true
+   },
+   {
+    "id": "p4",
+    "cover_quote": "",
+    "covered": false,
+    "detail_quote": "",
+    "developed": false
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "What specific features of the library help you focus?"
+  ]
+ },
+ "A13": {
+  "points": [
+   {
+    "id": "p1",
+    "cover_quote": "I had to learn the company's accounting software",
+    "covered": true,
+    "detail_quote": "I had used other software before, but this one was completely different.",
+    "developed": true
+   },
+   {
+    "id": "p2",
+    "cover_quote": "because my manager wanted me to close the month-end reports by Friday",
+    "covered": true,
+    "detail_quote": "",
+    "developed": false
+   },
+   {
+    "id": "p3",
+    "cover_quote": "I watched the company's training videos during lunch",
+    "covered": true,
+    "detail_quote": "I asked a colleague to show me the most common tasks.",
+    "developed": true
+   },
+   {
+    "id": "p4",
+    "cover_quote": "I felt very stressed in the first two days",
+    "covered": true,
+    "detail_quote": "I felt really proud and much more confident in my new team.",
+    "developed": true
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": [
+   "Can you explain more about how you learned the accounting software?"
+  ]
+ },
+ "A14": {
+  "points": [
+   {
+    "id": "p1",
+    "cover_quote": "I had to learn driving very quick.",
+    "covered": true,
+    "detail_quote": "",
+    "developed": false
+   },
+   {
+    "id": "p2",
+    "cover_quote": "Because I got job and the office was far.",
+    "covered": true,
+    "detail_quote": "There was no bus. So I needed car.",
+    "developed": true
+   },
+   {
+    "id": "p3",
+    "cover_quote": "I learned in two weeks.",
+    "covered": true,
+    "detail_quote": "It was difficult.",
+    "developed": false
+   },
+   {
+    "id": "p4",
+    "cover_quote": "",
+    "covered": false,
+    "detail_quote": "",
+    "developed": false
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "partly_linked",
+  "hints": [
+   "What did you feel about the experience of learning to drive?",
+   "Can you add more details about how you learned to drive?",
+   "Try to connect your ideas more clearly for better flow."
+  ]
+ },
+ "A15": {
+  "points": [
+   {
+    "id": "p1",
+    "cover_quote": "A celebration I really enjoyed was Diwali last year",
+    "covered": true,
+    "detail_quote": "",
+    "developed": false
+   },
+   {
+    "id": "p2",
+    "cover_quote": "It took place at my friend's house in Brampton",
+    "covered": true,
+    "detail_quote": "there were about twenty people there, mostly other students and young families",
+    "developed": true
+   },
+   {
+    "id": "p3",
+    "cover_quote": "We decorated the house with lights and candles",
+    "covered": true,
+    "detail_quote": "After dinner we played cards and some children did small fireworks in the backyard",
+    "developed": true
+   },
+   {
+    "id": "p4",
+    "cover_quote": "I enjoyed it so much because I had been feeling homesick",
+    "covered": true,
+    "detail_quote": "it was more than a festival, it was the start of a new community",
+    "developed": true
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": []
+ },
+ "A16": {
+  "points": [
+   {
+    "id": "p1",
+    "cover_quote": "The celebration was my cousin wedding.",
+    "covered": true,
+    "detail_quote": "",
+    "developed": false
+   },
+   {
+    "id": "p2",
+    "cover_quote": "It was in Delhi. There were three hundred guests.",
+    "covered": true,
+    "detail_quote": "",
+    "developed": false
+   },
+   {
+    "id": "p3",
+    "cover_quote": "There was music and dancing.",
+    "covered": true,
+    "detail_quote": "The food was very tasty, there was biryani and many sweets.",
+    "developed": true
+   },
+   {
+    "id": "p4",
+    "cover_quote": "It was very big wedding.",
+    "covered": true,
+    "detail_quote": "",
+    "developed": false
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "listed",
+  "hints": [
+   "What specific details can you add about the wedding celebration?",
+   "Why did you enjoy the wedding?",
+   "Can you connect your ideas more clearly to create a smoother flow?"
+  ]
+ },
+ "A17": {
+  "points": [
+   {
+    "id": "p1",
+    "cover_quote": "whether to move abroad",
+    "covered": true,
+    "detail_quote": "The important thing I changed my mind about was whether to move abroad.",
+    "developed": true
+   },
+   {
+    "id": "p2",
+    "cover_quote": "I was sure I would stay in India",
+    "covered": true,
+    "detail_quote": "For a long time I was sure I would stay in India, because my whole family is there",
+    "developed": true
+   },
+   {
+    "id": "p3",
+    "cover_quote": "a conversation with a former colleague",
+    "covered": true,
+    "detail_quote": "She explained how much she had grown by living independently and how many opportunities there were in her field.",
+    "developed": true
+   },
+   {
+    "id": "p4",
+    "cover_quote": "This change affected me a lot",
+    "covered": true,
+    "detail_quote": "I have become much more confident and independent, and I don't regret the decision at all.",
+    "developed": true
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "linked",
+  "hints": []
+ },
+ "A18": {
+  "points": [
+   {
+    "id": "p1",
+    "cover_quote": "I changed my mind about vegetarian food.",
+    "covered": true,
+    "detail_quote": "",
+    "developed": false
+   },
+   {
+    "id": "p2",
+    "cover_quote": "Before I thought vegetarian food is boring.",
+    "covered": true,
+    "detail_quote": "",
+    "developed": false
+   },
+   {
+    "id": "p3",
+    "cover_quote": "Vegetarian food is very tasty if you cook with spices.",
+    "covered": true,
+    "detail_quote": "",
+    "developed": false
+   },
+   {
+    "id": "p4",
+    "cover_quote": "I feel more healthy. I also save some money.",
+    "covered": true,
+    "detail_quote": "",
+    "developed": true
+   }
+  ],
+  "sequence_logical": true,
+  "organization": "listed",
+  "hints": [
+   "What specific reasons made you change your mind about vegetarian food?",
+   "Can you add more details about how you feel healthier?",
+   "Try to connect your ideas more clearly for better flow."
+  ]
+ }
+}

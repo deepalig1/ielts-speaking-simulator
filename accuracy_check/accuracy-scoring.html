@@ -1,0 +1,302 @@
+<title>Accuracy Check Scoring</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one answer at a time — answer text left, scoring panel right; a strip of 18 chips on top; CSV output at the bottom. */
+:root {
+  --bg: #f6f7f8; --surface: #ffffff; --ink: #1c2329; --muted: #5d6873; --line: #dde2e6;
+  --accent: #1f5f8b; --accent-soft: #e3eef6; --done: #2d7a4f; --done-soft: #e2f2e8; --warn: #9a6b00;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #13171b; --surface: #1b2127; --ink: #e6eaee; --muted: #9aa5b0; --line: #2c343c;
+  --accent: #6fb0e0; --accent-soft: #1d3446; --done: #6cc792; --done-soft: #183526; --warn: #e0b04a; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #13171b; --surface: #1b2127; --ink: #e6eaee; --muted: #9aa5b0; --line: #2c343c;
+  --accent: #6fb0e0; --accent-soft: #1d3446; --done: #6cc792; --done-soft: #183526; --warn: #e0b04a; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 24px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 20px; }
+h1 { font-size: 1.5rem; font-weight: 600; margin: 0; text-wrap: balance; }
+h2 { font-size: 1rem; font-weight: 600; margin: 0; }
+.sub { color: var(--muted); margin: 4px 0 0; max-width: 70ch; }
+.label { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip { font-family: var(--mono); font-size: .82rem; padding: 4px 9px; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); cursor: pointer; }
+.chip.done { background: var(--done-soft); border-color: var(--done); color: var(--done); }
+.chip.current { outline: 2px solid var(--accent); outline-offset: 1px; }
+.progress { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 820px) { .main { grid-template-columns: 1fr; } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; }
+.meta .id { font-family: var(--mono); font-weight: 500; font-size: 1.05rem; }
+.meta .wc { font-family: var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.prompt { font-weight: 600; }
+.answer { white-space: pre-wrap; line-height: 1.7; max-width: 68ch; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+td.c { text-align: center; width: 84px; }
+td.pt { min-width: 0; }
+.pid { font-family: var(--mono); color: var(--muted); margin-right: 6px; }
+input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+input[type="checkbox"]:disabled { cursor: not-allowed; opacity: .35; }
+.crit { display: grid; gap: 10px; }
+.row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; align-items: center; }
+@media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
+.row .name { font-weight: 500; }
+.row .hint { color: var(--muted); font-size: .82rem; }
+.auto { font-family: var(--mono); display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.auto b { font-size: 1.05rem; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; border: 0; background: var(--surface); color: var(--ink); padding: 6px 12px; cursor: pointer; min-width: 44px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+button:focus-visible, input:focus-visible, textarea:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+textarea { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; resize: vertical; }
+#notes { min-height: 60px; }
+.nav { display: flex; gap: 10px; justify-content: space-between; flex-wrap: wrap; }
+.btn { font: inherit; font-weight: 500; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.status { font-size: .85rem; color: var(--muted); }
+.status.need { color: var(--warn); }
+.out textarea { font-family: var(--mono); font-size: .8rem; min-height: 180px; white-space: pre; overflow-x: auto; }
+.outhead { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+details { color: var(--muted); }
+details summary { cursor: pointer; color: var(--ink); font-weight: 500; }
+details ul { margin: 8px 0 0; padding-left: 18px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Accuracy Check Scoring</h1>
+    <p class="sub">Score each test answer by hand against the rubric. Tick the card points, choose Organization and Linking variety, and the page works out Coverage, Development and Length for you. When all 18 are done, copy the CSV at the bottom into <code>accuracy_check/human_scores.csv</code>.</p>
+  </header>
+
+  <details>
+    <summary>Scoring rules</summary>
+    <ul>
+      <li><b>Covered</b>: the answer clearly talks about that card point. <b>Developed</b>: it also adds a detail, reason or example. A point that isn't covered can't be developed.</li>
+      <li><b>A. Coverage</b> (automatic): 4 covered = 3, 3 covered = 2, 2 or fewer = 1.</li>
+      <li><b>B. Development</b> (automatic): 75%+ of covered points developed = 3, 40–74% = 2, under 40% = 1.</li>
+      <li><b>C. Organization</b>: 3 = clear order, ideas mostly linked · 2 = sensible order, some linked · 1 = ideas mostly listed separately.</li>
+      <li><b>D. Linking variety</b>: count different linking words, not "and". 3 = 6+ from 3+ types · 2 = 3–5 · 1 = 0–2. Types: addition, contrast, cause/result, sequence, example, summary.</li>
+      <li><b>E. Length</b> (automatic): 200+ words = 3, 120–199 = 2, under 120 = 1.</li>
+    </ul>
+  </details>
+
+  <div class="strip" id="strip" role="list" aria-label="Answers"></div>
+
+  <div class="main">
+    <section class="panel" aria-labelledby="ansTitle">
+      <div class="meta">
+        <span class="id" id="ansTitle"></span>
+        <span class="wc" id="wc"></span>
+      </div>
+      <div class="prompt" id="prompt"></div>
+      <div class="answer" id="answer"></div>
+    </section>
+
+    <section class="panel" aria-label="Scores">
+      <div>
+        <h2>Card points</h2>
+        <table>
+          <thead><tr><th>Point</th><th style="text-align:center">Covered</th><th style="text-align:center">Developed</th></tr></thead>
+          <tbody id="points"></tbody>
+        </table>
+      </div>
+
+      <div class="crit">
+        <h2>Criteria</h2>
+        <div class="row"><div class="name">A. Coverage</div><div class="auto"><b id="aVal"></b><span class="hint" id="aWhy"></span></div></div>
+        <div class="row"><div class="name">B. Development</div><div class="auto"><b id="bVal"></b><span class="hint" id="bWhy"></span></div></div>
+        <div class="row"><div><div class="name">C. Organization</div><div class="hint">your judgement</div></div><div class="seg" id="segC" role="group" aria-label="Organization level"></div></div>
+        <div class="row"><div><div class="name">D. Linking variety</div><div class="hint">count, excluding "and"</div></div><div class="seg" id="segD" role="group" aria-label="Linking variety level"></div></div>
+        <div class="row"><div class="name">E. Length</div><div class="auto"><b id="eVal"></b><span class="hint" id="eWhy"></span></div></div>
+      </div>
+
+      <div>
+        <label class="label" for="notes">Notes (optional)</label>
+        <textarea id="notes" placeholder="Anything you hesitated over"></textarea>
+      </div>
+
+      <div class="nav">
+        <button class="btn" id="prev" type="button">← Previous</button>
+        <span class="status" id="status"></span>
+        <button class="btn primary" id="next" type="button">Next →</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel out" aria-labelledby="outTitle">
+    <div class="outhead">
+      <div>
+        <h2 id="outTitle">CSV for human_scores.csv</h2>
+        <div class="status" id="outStatus"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="reset" type="button">Clear all scores</button>
+        <button class="btn primary" id="copy" type="button">Copy CSV</button>
+      </div>
+    </div>
+    <textarea id="csv" readonly aria-label="CSV output"></textarea>
+    <div class="status" id="resetConfirm" hidden>Clear every score? <button class="btn" id="resetYes" type="button">Yes, clear</button> <button class="btn" id="resetNo" type="button">Cancel</button></div>
+  </section>
+</div>
+
+<script>
+const DATA = [{"id": "A01", "card": "P1", "prompt": "Describe a person who taught you a useful skill outside school.", "points": ["who this person is", "what skill they taught you", "how they taught it", "and explain why the skill has been useful to you"], "words": 194, "answer": "I want to talk about my uncle Ravi, who is my father's younger brother and works as an accountant. When I was nineteen he taught me how to manage a monthly budget, which honestly I think is one of the most useful skills I have. At first he didn't give me any lectures. Instead, he asked me to write down every rupee I spent for one month, and then we sat together on a Sunday and looked at the list. I was shocked, because almost a quarter of my money was going on food delivery. After that he showed me how to divide my income into needs, wants and savings, and every week he checked my notebook, which was a bit annoying but it worked. The reason this skill has been so useful is that when I moved to Canada I had to pay rent and bills on my own for the first time. Because I already had the habit, I never ran out of money, and I even managed to save for my IELTS fee. So overall, I am really grateful to him, since he gave me a habit and not just advice."}, {"id": "A02", "card": "P1", "prompt": "Describe a person who taught you a useful skill outside school.", "points": ["who this person is", "what skill they taught you", "how they taught it", "and explain why the skill has been useful to you"], "words": 53, "answer": "The person is my friend. Her name is Meera. She taught me cooking. I can cook dal and rice now. Cooking is useful. I cook every day. It saves money. Also food from outside is not healthy. My friend is very good cook. She is very kind person. I like her very much."}, {"id": "A03", "card": "P2", "prompt": "Describe a neighbour or member of your community whom you admire.", "points": ["who this person is", "how you know them", "what they do for the community", "and explain why you admire them"], "words": 150, "answer": "I would like to describe Mrs. Lin, who lives two floors below me in my apartment building. I first met her in the elevator a few weeks after I moved in, and she invited me to a potluck that she organises in the building's common room every month. What she does for the community is really impressive. Apart from the potluck, she runs a small book exchange near the mailboxes, and during the winter she checks on the elderly residents who live alone, especially when there is a snowstorm. Although she is over seventy, she has more energy than most young people I know. I admire her mainly because she makes a big building feel like a village. In a city where people often don't even know their neighbours' names, she connects people, and that is why I would like to be a bit more like her in the future."}, {"id": "A04", "card": "P2", "prompt": "Describe a neighbour or member of your community whom you admire.", "points": ["who this person is", "how you know them", "what they do for the community", "and explain why you admire them"], "words": 76, "answer": "There is a man in my street, he has a small grocery shop. I know him since five years because I buy milk and bread from him almost every day. He is very friendly and he always remembers my name. Sometimes he gives free fruits to children who come with their parents. In Covid time he delivered groceries to old people's houses, so they did not need to go outside. Everybody in the street knows him."}, {"id": "A05", "card": "P3", "prompt": "Describe a time when someone gave you advice that you followed.", "points": ["who gave you the advice", "what the advice was", "what you did after hearing it", "and explain how it worked out"], "words": 147, "answer": "The advice I want to talk about came from my manager at my first job, a software company in Pune. She told me that I should stop saying yes to every task and instead learn to ask which task was the priority. At that time I was working until late every night and I was very tired. After hearing the advice, I started asking my team lead to rank my tasks every Monday, and I also began to say clearly when a deadline was not realistic. It was difficult at first because I was worried people would think I was lazy. However, it worked out really well. My work quality improved, I made fewer mistakes, and six months later I was actually given more responsibility. Looking back, I think it was the most practical advice I have ever received, because it changed how I work even today."}, {"id": "A06", "card": "P3", "prompt": "Describe a time when someone gave you advice that you followed.", "points": ["who gave you the advice", "what the advice was", "what you did after hearing it", "and explain how it worked out"], "words": 56, "answer": "My father gave me advice. He said I should study engineering. He said engineering has good jobs. My friends were studying business. I was confused. Then I chose engineering. My father is very smart. He works in a bank for twenty years. He always gives good advice to family. My mother also agrees with him usually."}, {"id": "A07", "card": "L1", "prompt": "Describe a public space in your city where people like to spend time.", "points": ["where it is", "what it looks like", "what people do there", "and explain why it is popular"], "words": 150, "answer": "A public space that I really like is the waterfront park near the lake in my city. It's about ten minutes from downtown, so lots of people can get there easily by bus or bike. The park has a long wooden boardwalk, a big lawn and a few food trucks in summer. People do many things there, for example families have picnics on the grass, teenagers skateboard, and older people walk along the water in the evening. On weekends there are sometimes free concerts or small festivals. I think it is popular for several reasons. First of all, it is completely free, which matters when everything in the city is expensive. Secondly, being next to the water makes people feel calm, especially after a stressful week. Finally, it is a place where you can be with others without having to spend money, so it brings different kinds of people together."}, {"id": "A08", "card": "L1", "prompt": "Describe a public space in your city where people like to spend time.", "points": ["where it is", "what it looks like", "what people do there", "and explain why it is popular"], "words": 63, "answer": "The park is near my house. It is big park. It has many trees and benches and a small lake. In the park there is also a playground for children. The grass is very green in summer. The trees are very tall. In winter the lake is frozen. There are also some ducks. It is very beautiful park and I go there sometimes."}, {"id": "A09", "card": "L2", "prompt": "Describe a place you visited that was different from what you expected.", "points": ["where the place was", "when and why you went there", "what you expected it to be like", "and explain how it was different"], "words": 153, "answer": "Last year I visited Montreal for a long weekend with two friends, mainly because we had a holiday and the train ticket was cheap. Before going I expected it to be like a smaller Toronto, just another big modern city with tall buildings and busy roads. I had only seen a few photos of the downtown area, so that was my picture of it. But actually it was very different. The old part of the city has narrow stone streets and old churches, and it felt almost European. Also, I was surprised that so many people spoke French first, even in shops, so I had to use my very basic French. The food was also different, for example we tried poutine and bagels that were nothing like the ones I had eaten before. So in the end the trip changed my idea of Canada, because I realised each city has its own character."}, {"id": "A10", "card": "L2", "prompt": "Describe a place you visited that was different from what you expected.", "points": ["where the place was", "when and why you went there", "what you expected it to be like", "and explain how it was different"], "words": 68, "answer": "I went to Goa with my family. We went in December two years ago for holiday. It was very crowded. There were many tourists. The beaches were dirty in some places. We stayed in a hotel near the beach. The hotel was good and the food was good. We ate fish curry every day. We also went to some old churches. It was a nice trip but crowded."}, {"id": "A11", "card": "L3", "prompt": "Describe a room or space where you like to study or work.", "points": ["where it is", "what is in it", "when you use it", "and explain why it helps you focus"], "words": 137, "answer": "The place where I study best is a small desk in the corner of my bedroom, next to the window. On the desk I only keep my laptop, a lamp, a notebook and one small plant, because I find that too many things distract me. I usually use it early in the morning before work, from about six to seven thirty, and sometimes on Sunday afternoons when I have more time. It helps me focus for a few reasons. Firstly, the window gives natural light, so I feel awake instead of sleepy. Secondly, since the desk is only used for studying, my brain knows that when I sit there it is time to work. Whereas if I study on the sofa, I end up watching videos. That's why I have kept this setup for almost a year."}, {"id": "A12", "card": "L3", "prompt": "Describe a room or space where you like to study or work.", "points": ["where it is", "what is in it", "when you use it", "and explain why it helps you focus"], "words": 51, "answer": "I study in the library near my house. It is a public library. It is very quiet. There are many books and computers. Also there are big tables. I go there on Saturday. Sometimes I go on Sunday also. I like the library. The library is free. Many students go there."}, {"id": "A13", "card": "E1", "prompt": "Describe a time when you had to learn something quickly.", "points": ["what you had to learn", "why you had to learn it quickly", "how you learned it", "and explain how you felt about the experience"], "words": 136, "answer": "When I started my new job in Toronto, I had to learn the company's accounting software in less than a week, because my manager wanted me to close the month-end reports by Friday. I had used other software before, but this one was completely different. First, I watched the company's training videos during lunch, and then I asked a colleague to show me the most common tasks. After that I made my own notes with screenshots, so I didn't have to ask the same question twice. In the evenings I practised with old reports. Honestly, I felt very stressed in the first two days, since I was afraid of making a mistake with real numbers. However, when I finished the reports on time, I felt really proud and much more confident in my new team."}, {"id": "A14", "card": "E1", "prompt": "Describe a time when you had to learn something quickly.", "points": ["what you had to learn", "why you had to learn it quickly", "how you learned it", "and explain how you felt about the experience"], "words": 45, "answer": "I had to learn driving very quick. Because I got job and the office was far. There was no bus. So I needed car. I learned in two weeks. It was difficult. Driving in winter is difficult too. Now I drive every day to office."}, {"id": "A15", "card": "E2", "prompt": "Describe a celebration you enjoyed that was not a birthday.", "points": ["what the celebration was", "where it took place and who was there", "what happened during it", "and explain why you enjoyed it"], "words": 140, "answer": "A celebration I really enjoyed was Diwali last year, which was my first Diwali in Canada. It took place at my friend's house in Brampton, and there were about twenty people there, mostly other students and young families who, like me, were far from home. We decorated the house with lights and candles, then everyone cooked one dish, so the table was full of food from different regions of India. After dinner we played cards and some children did small fireworks in the backyard, even though it was really cold. I enjoyed it so much because I had been feeling homesick, and this was the first time Canada felt like home. Also, I met people that evening who are now my close friends. So for me it was more than a festival, it was the start of a new community."}, {"id": "A16", "card": "E2", "prompt": "Describe a celebration you enjoyed that was not a birthday.", "points": ["what the celebration was", "where it took place and who was there", "what happened during it", "and explain why you enjoyed it"], "words": 49, "answer": "The celebration was my cousin wedding. It was in Delhi. There were three hundred guests. There was music and dancing. The food was very tasty, there was biryani and many sweets. The bride wore a red dress. The decoration was with flowers. Everybody danced. It was very big wedding."}, {"id": "A17", "card": "E3", "prompt": "Describe a time when you changed your mind about something important.", "points": ["what the decision or opinion was about", "what you thought before", "what made you change your mind", "and explain how this change affected you"], "words": 141, "answer": "The important thing I changed my mind about was whether to move abroad. For a long time I was sure I would stay in India, because my whole family is there and I had a stable job in Bangalore. However, everything changed after a conversation with a former colleague who had moved to Canada. She explained how much she had grown by living independently and how many opportunities there were in her field. After that, I started researching and I realised I had been afraid of change rather than really happy where I was. That is why I decided to apply. This change affected me a lot. On one hand, it has been hard to be far from my parents, but on the other hand I have become much more confident and independent, and I don't regret the decision at all."}, {"id": "A18", "card": "E3", "prompt": "Describe a time when you changed your mind about something important.", "points": ["what the decision or opinion was about", "what you thought before", "what made you change your mind", "and explain how this change affected you"], "words": 48, "answer": "I changed my mind about vegetarian food. Before I thought vegetarian food is boring. I ate meat every day. Now I eat vegetarian food three days in a week. I feel more healthy. I also save some money. Vegetarian food is very tasty if you cook with spices."}];
+const KEY = "ielts-accuracy-scores-v1";
+const LEVEL = {1: "1 Emerging", 2: "2 Developing", 3: "3 Secure"};
+
+function blank() { return { cov: [0,0,0,0], dev: [0,0,0,0], C: null, D: null, notes: "" }; }
+let scores = {};
+try { scores = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { scores = {}; }
+DATA.forEach(a => { if (!scores[a.id]) scores[a.id] = blank(); });
+let cur = 0;
+try { const saved = parseInt(localStorage.getItem(KEY + "-cur"), 10); if (saved >= 0 && saved < DATA.length) cur = saved; } catch (e) {}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(scores)); localStorage.setItem(KEY + "-cur", String(cur)); } catch (e) {}
+}
+
+function levelA(n) { return n >= 4 ? 3 : n === 3 ? 2 : 1; }
+function levelB(dev, cov) {
+  if (cov === 0) return 1;
+  const r = dev / cov;
+  if (dev >= Math.max(1, cov - 1) && r >= 0.75) return 3;
+  if (r >= 0.4) return 2;
+  return 1;
+}
+function levelE(words) { return words >= 200 ? 3 : words >= 120 ? 2 : 1; }
+function isDone(id) { const s = scores[id]; return s.C !== null && s.D !== null; }
+
+const $ = id => document.getElementById(id);
+
+function renderStrip() {
+  const strip = $("strip");
+  strip.innerHTML = "";
+  DATA.forEach((a, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip" + (isDone(a.id) ? " done" : "") + (i === cur ? " current" : "");
+    b.textContent = a.id; b.setAttribute("role", "listitem");
+    b.setAttribute("aria-label", a.id + (isDone(a.id) ? ", scored" : ", not scored yet"));
+    b.addEventListener("click", () => { cur = i; save(); render(); });
+    strip.appendChild(b);
+  });
+  const p = document.createElement("span");
+  p.className = "progress";
+  p.textContent = DATA.filter(a => isDone(a.id)).length + " / " + DATA.length + " scored";
+  strip.appendChild(p);
+}
+
+function seg(el, crit) {
+  const s = scores[DATA[cur].id];
+  el.innerHTML = "";
+  [1,2,3].forEach(v => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = v; b.title = LEVEL[v];
+    b.setAttribute("aria-pressed", s[crit] === v ? "true" : "false");
+    b.addEventListener("click", () => { s[crit] = v; save(); renderScores(); renderStrip(); renderCSV(); });
+    el.appendChild(b);
+  });
+}
+
+function renderScores() {
+  const a = DATA[cur], s = scores[a.id];
+  const tbody = $("points");
+  tbody.innerHTML = "";
+  a.points.forEach((text, i) => {
+    const tr = document.createElement("tr");
+    const tdText = document.createElement("td"); tdText.className = "pt";
+    tdText.innerHTML = '<span class="pid">p' + (i+1) + '</span>';
+    tdText.appendChild(document.createTextNode(text));
+    const mk = (kind) => {
+      const td = document.createElement("td"); td.className = "c";
+      const cb = document.createElement("input"); cb.type = "checkbox";
+      cb.id = a.id + "-p" + (i+1) + "-" + kind;
+      cb.setAttribute("aria-label", "p" + (i+1) + " " + (kind === "cov" ? "covered" : "developed"));
+      cb.checked = !!s[kind][i];
+      if (kind === "dev") cb.disabled = !s.cov[i];
+      cb.addEventListener("change", () => {
+        s[kind][i] = cb.checked ? 1 : 0;
+        if (kind === "cov" && !cb.checked) s.dev[i] = 0;
+        save(); renderScores(); renderCSV();
+      });
+      td.appendChild(cb); return td;
+    };
+    tr.appendChild(tdText); tr.appendChild(mk("cov")); tr.appendChild(mk("dev"));
+    tbody.appendChild(tr);
+  });
+  const nc = s.cov.reduce((x,y) => x+y, 0), nd = s.dev.reduce((x,y) => x+y, 0);
+  $("aVal").textContent = LEVEL[levelA(nc)];
+  $("aWhy").textContent = nc + " of 4 covered";
+  $("bVal").textContent = LEVEL[levelB(nd, nc)];
+  $("bWhy").textContent = nc ? nd + " of " + nc + " covered points developed" : "no points covered";
+  $("eVal").textContent = LEVEL[levelE(a.words)];
+  $("eWhy").textContent = a.words + " words";
+  seg($("segC"), "C"); seg($("segD"), "D");
+  const st = $("status");
+  if (isDone(a.id)) { st.textContent = "Scored"; st.className = "status"; }
+  else { st.textContent = "Choose C and D to finish"; st.className = "status need"; }
+}
+
+function render() {
+  const a = DATA[cur];
+  $("ansTitle").textContent = a.id + " · card " + a.card;
+  $("wc").textContent = a.words + " words";
+  $("prompt").textContent = a.prompt;
+  $("answer").textContent = a.answer;
+  $("notes").value = scores[a.id].notes || "";
+  $("prev").disabled = cur === 0;
+  $("next").textContent = cur === DATA.length - 1 ? "Go to CSV ↓" : "Next →";
+  renderStrip(); renderScores(); renderCSV();
+}
+
+function csvCell(v) {
+  v = String(v ?? "");
+  return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+
+function renderCSV() {
+  const head = "answer_id,card_id,A,B,C,D,E,p1_cov,p1_dev,p2_cov,p2_dev,p3_cov,p3_dev,p4_cov,p4_dev,notes";
+  const rows = DATA.map(a => {
+    const s = scores[a.id];
+    if (!isDone(a.id)) return [a.id, a.card].concat(Array(14).fill("")).join(",");
+    const nc = s.cov.reduce((x,y) => x+y, 0), nd = s.dev.reduce((x,y) => x+y, 0);
+    const pts = []; for (let i = 0; i < 4; i++) { pts.push(s.cov[i], s.dev[i]); }
+    return [a.id, a.card, levelA(nc), levelB(nd, nc), s.C, s.D, levelE(a.words)].concat(pts, [csvCell(s.notes)]).join(",");
+  });
+  $("csv").value = [head].concat(rows).join("\n") + "\n";
+  const n = DATA.filter(a => isDone(a.id)).length;
+  $("outStatus").textContent = n === DATA.length
+    ? "All 18 scored. Copy this and replace everything in human_scores.csv."
+    : n + " of 18 scored. Unscored rows stay blank, and the comparison skips them.";
+}
+
+$("notes").addEventListener("input", e => { scores[DATA[cur].id].notes = e.target.value; save(); renderCSV(); });
+$("prev").addEventListener("click", () => { if (cur > 0) { cur--; save(); render(); window.scrollTo(0, 0); } });
+$("next").addEventListener("click", () => {
+  if (cur < DATA.length - 1) { cur++; save(); render(); window.scrollTo(0, 0); }
+  else { $("csv").scrollIntoView({ behavior: "smooth", block: "center" }); }
+});
+$("copy").addEventListener("click", () => {
+  const t = $("csv").value;
+  const done = () => { $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy CSV", 1600); };
+  const fallback = () => { $("csv").focus(); $("csv").select(); $("copy").textContent = "Selected: press Cmd+C"; setTimeout(() => $("copy").textContent = "Copy CSV", 2500); };
+  try { navigator.clipboard.writeText(t).then(done, fallback); } catch (e) { fallback(); }
+});
+$("reset").addEventListener("click", () => { $("resetConfirm").hidden = false; });
+$("resetNo").addEventListener("click", () => { $("resetConfirm").hidden = true; });
+$("resetYes").addEventListener("click", () => {
+  DATA.forEach(a => { scores[a.id] = blank(); }); cur = 0; save(); $("resetConfirm").hidden = true; render();
+});
+
+render();
+</script>

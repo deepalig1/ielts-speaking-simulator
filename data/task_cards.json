@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "note": "Original topic cards written for this project. 'keywords' are hidden from learners and only used by the rule-based fallback when the AI analysis is unavailable.",
+  "themes": [
+    {"id": "people", "name": "People"},
+    {"id": "places", "name": "Places"},
+    {"id": "experiences", "name": "Experiences"}
+  ],
+  "cards": [
+    {
+      "id": "P1",
+      "theme": "people",
+      "title": "A person who taught you a useful skill",
+      "prompt": "Describe a person who taught you a useful skill outside school.",
+      "points": [
+        {"id": "p1", "text": "who this person is", "keywords": ["my", "friend", "aunt", "uncle", "father", "mother", "grandmother", "grandfather", "colleague", "neighbour", "neighbor", "coach", "brother", "sister", "cousin", "manager", "person"]},
+        {"id": "p2", "text": "what skill they taught you", "keywords": ["skill", "taught", "teach", "learn", "learned", "learnt", "how to", "cook", "drive", "swim", "code", "sew", "budget"]},
+        {"id": "p3", "text": "how they taught it", "keywords": ["showed", "show", "practice", "practise", "step", "explained", "patient", "every", "watched", "tried", "mistakes", "lessons"]},
+        {"id": "p4", "text": "and explain why the skill has been useful to you", "keywords": ["useful", "helped", "help", "now", "today", "because", "save", "use it", "important", "benefit"]}
+      ],
+      "part3": [
+        "What kinds of skills do young people learn from their families today?",
+        "Is it better to learn a practical skill from a person or from online videos? Why?",
+        "Do you think schools should teach more practical life skills?"
+      ]
+    },
+    {
+      "id": "P2",
+      "theme": "people",
+      "title": "A community member you admire",
+      "prompt": "Describe a neighbour or member of your community whom you admire.",
+      "points": [
+        {"id": "p1", "text": "who this person is", "keywords": ["neighbour", "neighbor", "man", "woman", "lady", "he", "she", "owner", "teacher", "volunteer", "lives", "named"]},
+        {"id": "p2", "text": "how you know them", "keywords": ["know", "met", "meet", "first", "since", "years", "building", "street", "shop", "introduced"]},
+        {"id": "p3", "text": "what they do for the community", "keywords": ["community", "helps", "organises", "organizes", "volunteer", "food", "children", "elderly", "events", "cleans", "donate", "support"]},
+        {"id": "p4", "text": "and explain why you admire them", "keywords": ["admire", "respect", "because", "inspire", "inspires", "kind", "generous", "example", "wish", "impressed"]}
+      ],
+      "part3": [
+        "Why do some people choose to volunteer in their community?",
+        "Do neighbours know each other as well as they did in the past?",
+        "How can cities encourage people to help each other?"
+      ]
+    },
+    {
+      "id": "P3",
+      "theme": "people",
+      "title": "Advice you followed",
+      "prompt": "Describe a time when someone gave you advice that you followed.",
+      "points": [
+        {"id": "p1", "text": "who gave you the advice", "keywords": ["my", "friend", "mother", "father", "teacher", "manager", "mentor", "professor", "colleague", "gave", "told"]},
+        {"id": "p2", "text": "what the advice was", "keywords": ["advice", "advised", "suggested", "told me", "should", "recommended", "said"]},
+        {"id": "p3", "text": "what you did after hearing it", "keywords": ["decided", "followed", "did", "started", "stopped", "applied", "changed", "took", "so i"]},
+        {"id": "p4", "text": "and explain how it worked out", "keywords": ["result", "worked", "turned out", "glad", "happy", "now", "because", "success", "regret", "outcome"]}
+      ],
+      "part3": [
+        "Who do young people usually go to for advice, and why?",
+        "Is advice from older people always better than advice from friends?",
+        "Should people pay for professional advice, such as from career coaches?"
+      ]
+    },
+    {
+      "id": "L1",
+      "theme": "places",
+      "title": "A popular public space in your city",
+      "prompt": "Describe a public space in your city where people like to spend time.",
+      "points": [
+        {"id": "p1", "text": "where it is", "keywords": ["located", "near", "downtown", "centre", "center", "city", "park", "square", "beach", "next to", "minutes"]},
+        {"id": "p2", "text": "what it looks like", "keywords": ["looks", "trees", "grass", "benches", "fountain", "big", "large", "small", "green", "lake", "paths", "beautiful"]},
+        {"id": "p3", "text": "what people do there", "keywords": ["people", "walk", "run", "play", "sit", "families", "children", "picnic", "relax", "meet", "skate", "festival"]},
+        {"id": "p4", "text": "and explain why it is popular", "keywords": ["popular", "because", "free", "busy", "everyone", "crowded", "favourite", "favorite", "why", "attracts"]}
+      ],
+      "part3": [
+        "Why are parks and public squares important in cities?",
+        "Who should pay to maintain public spaces: the government or local businesses?",
+        "How have the ways people use public spaces changed in recent years?"
+      ]
+    },
+    {
+      "id": "L2",
+      "theme": "places",
+      "title": "A place that surprised you",
+      "prompt": "Describe a place you visited that was different from what you expected.",
+      "points": [
+        {"id": "p1", "text": "where the place was", "keywords": ["visited", "went", "trip", "city", "country", "town", "village", "place", "called"]},
+        {"id": "p2", "text": "when and why you went there", "keywords": ["when", "year", "ago", "last", "because", "holiday", "vacation", "work", "family", "conference", "summer", "winter"]},
+        {"id": "p3", "text": "what you expected it to be like", "keywords": ["expected", "thought", "imagined", "heard", "assumed", "photos", "believed", "before"]},
+        {"id": "p4", "text": "and explain how it was different", "keywords": ["different", "actually", "instead", "surprised", "surprising", "however", "but", "turned out", "reality", "realised", "realized"]}
+      ],
+      "part3": [
+        "How do social media photos shape people's expectations of places?",
+        "Is it better to plan a trip carefully or to be spontaneous?",
+        "What problems can tourism cause for local residents?"
+      ]
+    },
+    {
+      "id": "L3",
+      "theme": "places",
+      "title": "A place where you study or work well",
+      "prompt": "Describe a room or space where you like to study or work.",
+      "points": [
+        {"id": "p1", "text": "where it is", "keywords": ["room", "library", "cafe", "café", "office", "home", "desk", "bedroom", "corner", "floor", "located"]},
+        {"id": "p2", "text": "what is in it", "keywords": ["desk", "chair", "window", "lamp", "books", "plants", "computer", "laptop", "shelf", "table", "quiet"]},
+        {"id": "p3", "text": "when you use it", "keywords": ["morning", "evening", "night", "weekend", "every", "usually", "when", "hours", "daily", "after work"]},
+        {"id": "p4", "text": "and explain why it helps you focus", "keywords": ["focus", "concentrate", "because", "quiet", "distraction", "productive", "calm", "helps", "light", "comfortable"]}
+      ],
+      "part3": [
+        "Is it better for students to study at home or in a library?",
+        "How has working from home changed the way people design their homes?",
+        "What makes a workplace good for employees?"
+      ]
+    },
+    {
+      "id": "E1",
+      "theme": "experiences",
+      "title": "Learning something quickly",
+      "prompt": "Describe a time when you had to learn something quickly.",
+      "points": [
+        {"id": "p1", "text": "what you had to learn", "keywords": ["learn", "learned", "learnt", "software", "language", "skill", "how to", "system", "tool", "rules"]},
+        {"id": "p2", "text": "why you had to learn it quickly", "keywords": ["because", "deadline", "new job", "exam", "only", "days", "week", "urgent", "had to", "needed"]},
+        {"id": "p3", "text": "how you learned it", "keywords": ["videos", "practice", "practised", "practiced", "asked", "read", "course", "online", "colleague", "tutorial", "notes", "hours"]},
+        {"id": "p4", "text": "and explain how you felt about the experience", "keywords": ["felt", "feel", "nervous", "stressed", "proud", "relieved", "confident", "anxious", "happy", "experience"]}
+      ],
+      "part3": [
+        "Why do some people learn new things faster than others?",
+        "Has technology made it easier or harder to learn new skills?",
+        "Should employers pay for workers to learn new skills?"
+      ]
+    },
+    {
+      "id": "E2",
+      "theme": "experiences",
+      "title": "A celebration you enjoyed",
+      "prompt": "Describe a celebration you enjoyed that was not a birthday.",
+      "points": [
+        {"id": "p1", "text": "what the celebration was", "keywords": ["celebration", "festival", "wedding", "party", "diwali", "eid", "christmas", "new year", "graduation", "anniversary", "holiday"]},
+        {"id": "p2", "text": "where it took place and who was there", "keywords": ["where", "house", "home", "hall", "family", "friends", "relatives", "guests", "people", "city"]},
+        {"id": "p3", "text": "what happened during it", "keywords": ["danced", "ate", "food", "music", "games", "gifts", "lights", "fireworks", "sang", "prayed", "decorated"]},
+        {"id": "p4", "text": "and explain why you enjoyed it", "keywords": ["enjoyed", "because", "fun", "special", "memorable", "happy", "together", "first time", "loved", "best"]}
+      ],
+      "part3": [
+        "Are traditional celebrations becoming less important to young people?",
+        "Why do people spend so much money on celebrations?",
+        "How can celebrations help immigrants feel at home in a new country?"
+      ]
+    },
+    {
+      "id": "E3",
+      "theme": "experiences",
+      "title": "Changing your mind",
+      "prompt": "Describe a time when you changed your mind about something important.",
+      "points": [
+        {"id": "p1", "text": "what the decision or opinion was about", "keywords": ["decision", "opinion", "career", "study", "move", "job", "about", "whether", "idea", "plan"]},
+        {"id": "p2", "text": "what you thought before", "keywords": ["thought", "believed", "before", "used to", "originally", "at first", "wanted", "planned", "sure"]},
+        {"id": "p3", "text": "what made you change your mind", "keywords": ["because", "after", "realised", "realized", "conversation", "saw", "learned", "learnt", "experience", "convinced", "made me"]},
+        {"id": "p4", "text": "and explain how this change affected you", "keywords": ["affected", "changed", "now", "result", "glad", "life", "since then", "today", "impact", "better"]}
+      ],
+      "part3": [
+        "Why do people find it difficult to change their opinions?",
+        "Is changing your mind a sign of weakness or of maturity?",
+        "How much do the media influence people's opinions today?"
+      ]
+    }
+  ]
+}
