@@ -1,4 +1,3 @@
-cat > .gitignore <<'EOF'
 .venv/
 ielts-env/
 __pycache__/
@@ -6,4 +5,4 @@ __pycache__/
 .DS_Store
 .streamlit/secrets.toml
 data/attempts.jsonl
-EOF
+.Rhistory
