@@ -1,14 +1,17 @@
 # IELTS Speaking Simulator (CS6460 — Milestone 2)
 
-A practice tool for IELTS Speaking Part 2, the two-minute topic-card talk. Learners plan with a note template, give a typed answer, rate their own answer, and get feedback on how it was organized, with one to three hints. The tool never rewrites the answer, never shows a model answer and never predicts a band score.
+A practice tool for IELTS Speaking Part 2, the two-minute topic-card talk. Learners plan with a note template, speak (record) or type their answer, rate their own answer, and get feedback on how it was organized, with one to three hints. The tool never rewrites the answer, never shows a model answer and never predicts a band score.
 
 Milestone 1 delivered the rubric, nine original topic cards, the app skeleton with typed Build mode, the feedback pipeline and the accuracy-check tooling. Milestone 2 adds recorded answers with Whisper transcription, exam timers, Timed and Exam modes with unlocking, Part 3 discussion questions, version 2 of the AI analysis (after the accuracy check), and changes from peer feedback.
+
+**Try it online:** https://ielts-speaking-sim.streamlit.app (the first visit after a quiet period may show a "wake up" button and take about a minute to start).
 
 ## Requirements
 
 - **Python 3.11 or 3.12.** Newer versions (3.13+) may fail to install spaCy, and older versions (such as the macOS system Python 3.9) are not supported.
 - **An OpenAI API key** is needed for recorded answers (Whisper transcription) and for the AI analysis. Without one, the app still runs with typed answers and its rule-based checks, and says so on screen.
 - **A browser with microphone access** for recorded answers. The browser asks for permission the first time you record.
+- **Streamlit 1.46 or newer** (installed by `requirements.txt`). Older versions still run, but show the pages as a row of buttons instead of the top bar, and plain radio buttons instead of the pill buttons.
 
 Check which Python versions you have:
 
@@ -71,13 +74,15 @@ streamlit run app.py
 
 ## What's in the app
 
-- **Home:** explains Part 2, the three modes, what the feedback looks at, and what the tool can't judge.
-- **Practice:** choose a mode and a topic card, then speak (record) or type your answer.
-  - **Build mode:** the note template flags gaps before you answer; no time limit.
-  - **Timed mode** (unlocks after two Build attempts that cover every point): the same template, with a one-minute preparation timer and a two-minute speaking window. Recordings are cut at 2:00, and typed answers lock 15 seconds after time is up.
-  - **Exam mode** (unlocks after two such Timed attempts): blank notes instead of the template, real timing, then three Part 3 discussion questions.
-  - Before feedback, you rate your own answer. Feedback leads with one to three hints, then compares your rating with the tool's, with full results, the transcript and language information folded underneath.
-- **Progress:** your own attempts in this session and how close you are to unlocking the next mode, with no scores or rankings.
+The pages sit in a bar across the top.
+
+- **Home:** explains Part 2, the three modes, what the feedback looks at, and what the tool can't judge, with a **Start practising** button.
+- **Practice:** a setup panel at the top with three steps (**1 · Mode**, **2 · Topic card**, **3 · Answer by** speaking or typing). Below it, the card and your notes are on the left, and the timer and your answer are on the right, so the timer stays in view.
+  - **Build mode:** a note template with key words and one detail for each point, plus a speaking order (click the points in the order you will say them). It flags gaps before you answer. No time limit.
+  - **Timed mode** (unlocks after two Build attempts that cover every point): the same template, with a one-minute preparation timer and a two-minute speaking window. The timer changes colour: blue (preparing), green (speaking), orange (15-second grace period), red (time is up). **I'm ready** skips the rest of the preparation time. Recordings are cut at 2:00 (counted from when you press record), and typed answers are saved and locked when the grace period ends.
+  - **Exam mode** (unlocks after two such Timed attempts): blank notes instead of the template, real timing, then three Part 3 discussion questions with light, unscored feedback (reason, example, other point of view).
+  - Before feedback, you rate your own answer. Feedback leads with one to three hints, then compares your rating with the tool's. Full results, the transcript and language information (including speaking rate and pauses for recorded answers) are folded underneath.
+- **Progress:** your own attempts in this session and how close you are to unlocking the next mode, with no scores or rankings. Progress is not saved between sessions yet.
 - **About the feedback:** how the feedback maps to the IELTS criteria, how recordings are handled, and whether AI analysis and recording are on.
 
 Recordings are held in memory only: they are cut to the time limit, sent to Whisper, and dropped. Only the transcript is kept for the session.
@@ -100,6 +105,7 @@ docs/rubric.md             human-readable rubric
 docs/milestone1_report.md  short status write-up
 accuracy_check/            test answers, scoring page, hand scores, agreement script,
                            RESULTS.md (v1 vs v2) and saved runs
+.streamlit/secrets.toml.example   template for your own secrets.toml (never commit the real one)
 requirements.txt           Python packages
 ```
 
@@ -118,7 +124,25 @@ Run these from the project folder with the environment active. Full details are 
    ```bash
    python accuracy_check/run_check.py compare --tool accuracy_check/tool_scores_rules.csv   # rules
    python accuracy_check/run_check.py compare                                              # AI
+   python accuracy_check/run_check.py compare --subset test                                # held-out half only
+   python accuracy_check/run_check.py compare --tool accuracy_check/runs/v1_tool_scores.csv  # Milestone 1 AI
    ```
+
+`accuracy_check/RESULTS.md` records the version 1 and version 2 results and what changed between them. Saved AI responses in `accuracy_check/runs/` are reused, so rerunning the same prompt and model costs nothing.
+
+## Deploy online (Streamlit Community Cloud)
+
+1. Push the project to GitHub. `.gitignore` already keeps out `ielts-env/` and `.streamlit/secrets.toml`; run `git status --short | grep secrets` before committing and check it lists only `secrets.toml.example`.
+2. Sign in at share.streamlit.io with GitHub. For a private repository, allow Streamlit access to private repositories (profile picture, then **Settings → Linked accounts**).
+3. **Create app**: choose the repository, branch `main`, main file `app.py`, and a short app URL.
+4. Under **Advanced settings**, choose Python **3.12** and paste your secrets:
+   ```toml
+   OPENAI_API_KEY = "sk-..."
+   LLM_MODEL = "gpt-4o-mini"
+   ```
+   Leave out `UNLOCK_ALL_MODES` so learners unlock modes as designed.
+5. Deploy. The first build takes about five minutes. Every later push to `main` redeploys automatically.
+6. To let others open it, use the app's **Share** settings. Set a monthly spending limit on your OpenAI account before sharing the link, since every visitor uses your key.
 
 ## Troubleshooting
 
@@ -128,18 +152,23 @@ Run these from the project folder with the environment active. Full details are 
 - **Windows PowerShell blocks the activate script:** run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then activate again.
 - **`ModuleNotFoundError` when running the app:** the environment isn't active. Activate it, then run the app again.
 - **`python --version` shows the wrong version inside the environment:** check `type python`. If it says "alias", your shell config (`~/.zshrc`) forces the system Python; comment out that alias line and open a new terminal.
-- **No record button, or "Recording is unavailable":** update Streamlit (`pip install -U streamlit`; version 1.41 or newer), check your OpenAI key, and allow microphone access in the browser.
+- **No record button, or "Recording is unavailable":** update Streamlit (`pip install -U streamlit`; version 1.46 or newer), check your OpenAI key, and allow microphone access in the browser.
 - **Transcription failed:** check your internet connection and OpenAI credit, then record again or switch to typing.
+- **Pages show as a row of buttons, not a top bar:** Streamlit is older than 1.46. Run `pip install -U -r requirements.txt`.
+- **Streamlit Cloud says "This repository does not exist":** Streamlit cannot see your private repository. Link GitHub with private-repository access, or make the repository public.
 
 ## Sharing the project
 
 Don't include the `ielts-env` folder (it is large and only works on your own computer) or `.streamlit/secrets.toml` (it holds your key). On a Mac, from the folder above the project:
 
 ```bash
-zip -r ielts-speaking-simulator.zip ielts-speaking-simulator -x "*/ielts-env/*" "*/__pycache__/*" "*/.streamlit/secrets.toml" "*.DS_Store"
+zip -r ielts-speaking-simulator.zip ielts-speaking-simulator \
+  -x "*/ielts-env/*" "*/.git/*" "*/__pycache__/*" "*/.streamlit/secrets.toml" \
+     "*/.DS_Store" "*/.Rhistory" "*/data/attempts.jsonl"
+unzip -l ielts-speaking-simulator.zip | grep -E "secrets|ielts-env"   # should list only secrets.toml.example
 ```
 
-The person receiving it follows the Setup steps above. If you use GitHub instead, both folders are already listed in `.gitignore`.
+The person receiving it follows the Setup steps above. If you use GitHub instead, these files are already listed in `.gitignore`.
 
 ## Design rules enforced in code
 
