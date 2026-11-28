@@ -1,5 +1,6 @@
 streamlit>=1.46
 openai>=1.40
+requests>=2.31
 spacy>=3.7,<4
 pandas>=2.0
 en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl

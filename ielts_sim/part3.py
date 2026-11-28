@@ -24,6 +24,10 @@ def _has_any(text: str, phrases: list[str]) -> bool:
 
 def analyze(question: str, text: str, duration_seconds: float | None = None) -> dict:
     n = len(rules.words(text))
+    if n == 0:
+        return {"question": question, "answered": False, "words": 0, "seconds": 0,
+                "reason": False, "example": False, "other_view": False,
+                "hint": "Not answered. In the exam, try to say at least two or three sentences."}
     seconds = duration_seconds if duration_seconds is not None else n / rubric.TYPED_WPM * 60
     reason = _has_any(text, REASON_WORDS)
     example = _has_any(text, EXAMPLE_WORDS)
@@ -40,6 +44,7 @@ def analyze(question: str, text: str, duration_seconds: float | None = None) -> 
         hint = "You gave a reason, an example and another point of view. Keep this pattern."
     return {
         "question": question,
+        "answered": True,
         "words": n,
         "seconds": round(seconds),
         "reason": reason,

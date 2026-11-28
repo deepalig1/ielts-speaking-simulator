@@ -1,4 +1,4 @@
-"""IELTS Speaking Simulator — Streamlit app (Milestone 2).
+"""IELTS Speaking Simulator — Streamlit app (Milestone 3).
 
 Build, Timed and Exam modes; spoken (recorded) or typed answers; Part 3 questions in Exam.
 Layout: pages in a bar across the top; the practice screen puts the card and notes on the
@@ -15,7 +15,7 @@ from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
 
-from ielts_sim import audio, cards, feedback, llm, part3, rubric, rules
+from ielts_sim import audio, cards, feedback, llm, part3, plan, rubric, rules, storage
 
 st.set_page_config(page_title="IELTS Speaking Simulator", page_icon="🎙️", layout="wide",
                    initial_sidebar_state="collapsed")
@@ -51,14 +51,61 @@ fragment_every_second = st.fragment(run_every=1) if hasattr(st, "fragment") else
 # --- Session state -----------------------------------------------------------------------
 def init_state():
     ss = st.session_state
-    ss.setdefault("attempts", [])          # completed attempts (feedback records)
-    ss.setdefault("runs", {})              # per mode+card: timers, stage, stored Part 2
-    ss.setdefault("results", {})           # per mode+card: latest feedback to show
+    ss.setdefault("attempts", [])          # completed attempts this session (feedback records)
+    ss.setdefault("runs", {})              # per context+mode+card: timers, stage, stored Part 2
+    ss.setdefault("results", {})           # per context+mode+card: latest feedback to show
     ss.setdefault("rendered_phase", {})
+    ss.setdefault("profile", None)         # the learner's study plan, if signed in
+    ss.setdefault("ctx", {"ns": "free", "kind": "free", "session": None})
+    ss.setdefault("_memstore", {})
+
+
+# --- Learner profile, study context and saving -----------------------------------------------
+def store() -> storage.Store:
+    return storage.Store(SECRETS.get("SUPABASE_URL"), SECRETS.get("SUPABASE_KEY"),
+                         st.session_state["_memstore"])
+
+
+def profile() -> dict | None:
+    return st.session_state.get("profile")
+
+
+def comparison_group() -> bool:
+    p = profile()
+    return bool(p and p.get("group") == "comparison")
+
+
+def set_ctx(ns: str, kind: str = "free", session: int | None = None):
+    """Which practice context the page is in: free practice, a plan session, or the tour.
+    Timers, answers and results are kept separately for each."""
+    st.session_state["ctx"] = {"ns": ns, "kind": kind, "session": session}
+
+
+def plain() -> bool:
+    """Comparison group: same cards and timers, but no template, self-rating or feedback."""
+    return comparison_group()
+
+
+def save_profile():
+    p = profile()
+    if not p:
+        return
+    ok = store().save(p)
+    if not ok and store().online and not p.get("tour"):
+        st.warning("Your progress could not be saved online just now. It is kept for this "
+                   "session; try again later.")
+
+
+def unlock_attempts() -> list[dict]:
+    p = profile()
+    if p:
+        return p["attempts"]
+    return [{"mode": a["mode"], "kind": "free", "covered": sum(x["covered"] for x in a["points"]),
+             "n_points": len(a["points"])} for a in st.session_state.attempts]
 
 
 def run_key(mode: str, card_id: str) -> str:
-    return f"{mode}|{card_id}"
+    return f"{st.session_state['ctx']['ns']}|{mode}|{card_id}"
 
 
 def get_run(mode: str, card_id: str) -> dict:
@@ -80,20 +127,16 @@ def reset_run(mode: str, card_id: str):
 
 def wkey(mode: str, card_id: str, name: str) -> str:
     """Widget key that changes on every new attempt, so old inputs and recordings clear."""
-    return f"{mode}_{card_id}_{get_run(mode, card_id)['nonce']}_{name}"
+    ns = st.session_state["ctx"]["ns"]
+    return f"{ns}_{mode}_{card_id}_{get_run(mode, card_id)['nonce']}_{name}"
 
 
 def full_coverage_count(mode: str) -> int:
-    return sum(1 for a in st.session_state.attempts
-               if a["mode"] == mode and a["levels"]["A"] == 3)
+    return plan.full_coverage_count(unlock_attempts(), mode)
 
 
 def mode_unlocked(mode: str) -> bool:
-    if UNLOCK_ALL or mode == "Build":
-        return True
-    if mode == "Timed":
-        return full_coverage_count("Build") >= UNLOCK_AFTER
-    return full_coverage_count("Timed") >= UNLOCK_AFTER
+    return plan.unlocked(profile(), unlock_attempts(), mode, UNLOCK_ALL)
 
 
 def log_attempt(record: dict):
@@ -306,6 +349,8 @@ def read_answer(inp: dict, max_seconds: float) -> tuple[str | None, float | None
 
 # --- Shared pieces ---------------------------------------------------------------------------
 def self_rating(key: str) -> dict | None:
+    if plain():
+        return {}  # the comparison group does not rate itself (no feedback to compare with)
     st.markdown("**Rate your own answer first**")
     c1, c2 = st.columns(2)
     cov = c1.radio("Did I cover every point?", ["Yes", "No"], index=None, horizontal=True,
@@ -330,7 +375,7 @@ def notes_panel(card: dict, mode: str):
         box = st.container(height=470, border=False, key="notes_panel")
     except TypeError:
         box = st.container(height=470, border=False)
-    if mode == "Exam":
+    if mode == "Exam" or plain():
         with box:
             st.markdown("##### Your notes")
             st.text_area("Your notes", height=380, key=wkey(mode, card["id"], "notes"),
@@ -379,7 +424,17 @@ def plan_status(card: dict, notes: dict, order: list):
 
 
 # --- Feedback -------------------------------------------------------------------------------
+def render_saved_only(fb: dict):
+    with st.container(border=True):
+        st.markdown("### ✔ Answer saved")
+        st.write("Thank you. In your version of the study, feedback is not shown during "
+                 "practice. Keep practising with the next session.")
+
+
 def render_feedback(fb: dict):
+    if plain():
+        render_saved_only(fb)
+        return
     meta = fb.get("answer_meta", {})
     secs = fb["metrics"]["length"]["seconds"]
     if meta.get("input") == "spoken":
@@ -452,9 +507,12 @@ def render_feedback(fb: dict):
         for col, (i, r) in zip(cols, enumerate(fb["part3"], start=1)):
             with col, st.container(border=True):
                 st.markdown(f"**{i}. {r['question']}**")
-                st.markdown(f"{'✔' if r['reason'] else '✘'} reason · "
-                            f"{'✔' if r['example'] else '✘'} example · "
-                            f"{'✔' if r['other_view'] else '–'} other view · about {mmss(r['seconds'])}")
+                if not r.get("answered", True):
+                    st.markdown("– Not answered")
+                else:
+                    st.markdown(f"{'✔' if r['reason'] else '✘'} reason · "
+                                f"{'✔' if r['example'] else '✘'} example · "
+                                f"{'✔' if r['other_view'] else '–'} other view · about {mmss(r['seconds'])}")
                 st.markdown(f"💡 {r['hint']}")
 
 
@@ -467,6 +525,16 @@ def finish_attempt(mode: str, card: dict, text: str, duration, meta: dict, ratin
     st.session_state.attempts.append(record)
     st.session_state.results[run_key(mode, card["id"])] = record
     log_attempt({k: v for k, v in record.items()})
+    p = profile()
+    if p:
+        ctx = st.session_state["ctx"]
+        p["attempts"].append(plan.attempt_summary(record, mode, ctx["kind"], ctx["session"],
+                                                  store_text=bool(p.get("consent"))))
+        if ctx["session"] is not None:
+            p["done"][str(ctx["session"])] = len(p["attempts"]) - 1
+            st.session_state["last_plan_result"] = {"session": ctx["session"], "mode": mode,
+                                                     "card": card["id"]}
+        save_profile()
 
 
 # --- Practice ------------------------------------------------------------------------------
@@ -609,7 +677,40 @@ def mode_picker() -> str:
     return mode
 
 
+def practice_area(mode: str, card: dict, method: str, on_result=None):
+    """The practice screen itself: Part 2 (card and notes left, timer and answer right),
+    then Part 3 in Exam mode, then the feedback. Used by free practice and plan sessions."""
+    rk = run_key(mode, card["id"])
+    result = st.session_state.results.get(rk)
+    if result:
+        render_feedback(result)
+        if on_result:
+            on_result()
+        return
+    if mode == "Exam" and get_run(mode, card["id"])["stage"] == "part3":
+        practice_part3(card, method)
+        return
+    left, right = st.columns([1.15, 1], gap="large")
+    with left:
+        card_box(card)
+        phase, _ = current_phase(get_run(mode, card["id"]), mode)
+        if phase == "idle":
+            st.caption("The notes open when you start preparation.")
+        else:
+            notes_panel(card, mode)
+    with right:
+        answer_column(mode, card, method)
+
+
 def page_practice():
+    set_ctx("free")
+    if comparison_group():
+        with centered():
+            st.title("Practice")
+            st.info("In your version of the study, you practise through **My plan** only, one "
+                    "session at a time.")
+            nav_button("Go to my plan →", "My plan")
+        return
     with st.container(border=True):
         top = st.columns([1.3, 2.2, 1.1], gap="large")
         with top[0]:
@@ -636,28 +737,12 @@ def page_practice():
                 "once planning is becoming a habit.")
         return
 
-    rk = run_key(mode, card["id"])
-    result = st.session_state.results.get(rk)
-    if result:
-        render_feedback(result)
+    def again():
         if st.button("Try this card again", key=wkey(mode, card["id"], "again")):
             reset_run(mode, card["id"])
             st.rerun()
-        return
-    if mode == "Exam" and get_run(mode, card["id"])["stage"] == "part3":
-        practice_part3(card, method)
-        return
 
-    left, right = st.columns([1.15, 1], gap="large")
-    with left:
-        card_box(card)
-        phase, _ = current_phase(get_run(mode, card["id"]), mode)
-        if phase == "idle":
-            st.caption("The notes open when you start preparation.")
-        else:
-            notes_panel(card, mode)
-    with right:
-        answer_column(mode, card, method)
+    practice_area(mode, card, method, on_result=again)
 
 
 # --- Other pages -------------------------------------------------------------------------------
@@ -669,11 +754,33 @@ def page_home():
     with centered():
         st.title("IELTS Speaking Simulator")
         st.markdown(
-            "Practise the **Part 2 long turn**: you get a topic card, plan for one minute, then "
-            "speak for up to two minutes. After each attempt you get one to three hints on how "
-            "your answer was organized, and what to try next."
+            "A two-to-three-week study plan for the **Part 2 long turn**: you get a topic card, "
+            "plan for one minute, then speak for up to two minutes. After each attempt you get "
+            "one to three hints on how your answer was organized, and what to try next."
         )
-        nav_button("Start practising →", "Practice")
+        c1, c2, c3 = st.columns(3)
+        with c1:
+            nav_button("Start my study plan →", "My plan")
+        with c2:
+            if st.button("Reviewer tour (15 min)", key="home_tour"):
+                start_tour()
+                if PAGE_OBJECTS:
+                    st.switch_page(PAGE_OBJECTS["My plan"])
+        with c3:
+            if st.button("Free practice", key="home_free") and PAGE_OBJECTS:
+                st.switch_page(PAGE_OBJECTS["Practice"])
+        st.markdown("#### How the plan works")
+        steps = [("1 · Baseline", "An Exam-mode answer on day 1, so your starting point is known."),
+                 ("2 · Daily sessions", "One card a day. Your weakest themes come back more often, "
+                  "in harder modes as you improve."),
+                 ("3 · Final", "An Exam-mode answer on a new card, compared with your baseline."),
+                 ("4 · Reflect", "Your own trend, no band scores, and one strategy to take into "
+                  "the real exam.")]
+        cols = st.columns(4)
+        for col, (name, text) in zip(cols, steps):
+            with col, st.container(border=True):
+                st.markdown(f"**{name}**")
+                st.caption(text)
         st.markdown("#### Three modes, less support each time")
         c1, c2, c3 = st.columns(3)
         for col, (name, text) in zip((c1, c2, c3), [
@@ -687,9 +794,6 @@ def page_home():
         st.caption(f"Each mode unlocks after {UNLOCK_AFTER} attempts that cover every point on "
                    "the card. You can speak your answer (it is transcribed, and the recording is "
                    "deleted straight away) or type it.")
-        st.markdown("#### What the feedback looks at")
-        for code in rubric.CRITERION_ORDER:
-            st.markdown(f"- **{rubric.CRITERIA[code]['name']}** — {rubric.CRITERIA[code]['learner_text']}")
         st.info(
             "**What the tool cannot judge.** It cannot hear pronunciation or reliably judge "
             "grammar accuracy, so it **never predicts a band score**. It never rewrites your "
@@ -698,30 +802,280 @@ def page_home():
         )
 
 
+# --- My plan ----------------------------------------------------------------------------------
+KIND_LABEL = {"baseline": "Baseline (Exam mode)", "practice": "Practice", "final": "Final (Exam mode)"}
+
+
+def start_tour():
+    lid = "tour-" + str(int(time.time() * 1000))
+    st.session_state["profile"] = plan.new_profile(lid, "Reviewer", 1, ["places"], "full",
+                                                   consent=False, tour=True)
+    st.session_state.pop("last_plan_result", None)
+
+
+def sign_out():
+    st.session_state["profile"] = None
+    st.session_state.pop("last_plan_result", None)
+
+
+def onboarding():
+    st.title("My study plan")
+    st.markdown(
+        "**Welcome.** This plan prepares you for **Part 2** of the IELTS Speaking test (a "
+        "two-minute talk on a topic card, after one minute to plan) and **Part 3** (a short "
+        "discussion on the same topic)."
+    )
+    with st.expander("What the feedback looks at, in plain language", expanded=True):
+        for code in rubric.CRITERION_ORDER:
+            st.markdown(f"- **{rubric.CRITERIA[code]['name']}** — {rubric.CRITERIA[code]['learner_text']}")
+        st.caption("These come from the IELTS criterion **Fluency and coherence**. The tool "
+                   "cannot hear pronunciation or check grammar accuracy, so it never predicts a "
+                   "band score.")
+    new_col, back_col = st.columns(2, gap="large")
+    with new_col, st.container(border=True):
+        st.markdown("### Start a new plan")
+        st.caption("Use a nickname, not your real name, and a 4-digit PIN you will remember. "
+                   "Together they let you continue your plan later, on any device.")
+        nick = st.text_input("Nickname", key="new_nick", max_chars=30)
+        pin = st.text_input("4-digit PIN", key="new_pin", type="password", max_chars=4)
+        weeks = choice_control("Plan length", [2, 3], key="new_weeks",
+                               format_func=lambda w: f"{w} weeks ({7 * w} sessions)")
+        theme_names = {t["id"]: t["name"] for t in cards.themes()}
+        weak = st.multiselect("Your weakest themes (these come up more often)",
+                              list(theme_names), format_func=theme_names.get, key="new_weak")
+        code = st.text_input("Study code (only if you were given one)", key="new_code")
+        consent = st.checkbox("I agree that my baseline and final answers (text only, no "
+                              "recordings) are stored to evaluate this project.", key="new_consent")
+        if st.button("Create my plan", type="primary", key="new_create"):
+            group = "full"
+            comparison_code = str(SECRETS.get("STUDY_CODE_COMPARISON", "")).strip().lower()
+            full_code = str(SECRETS.get("STUDY_CODE_FULL", "")).strip().lower()
+            entered = code.strip().lower()
+            if entered and entered == comparison_code:
+                group = "comparison"
+            elif entered and entered != full_code:
+                st.error("That study code is not recognised. Leave it empty if you were not given one.")
+                return
+            if len(nick.strip()) < 2 or not (pin.isdigit() and len(pin) == 4):
+                st.error("Please enter a nickname (2+ characters) and a 4-digit PIN.")
+                return
+            if entered and not consent:
+                st.error("Study participants need to tick the consent box.")
+                return
+            lid = storage.learner_id(nick, pin)
+            if store().load(lid):
+                st.error("A plan with this nickname and PIN already exists. Use “Continue my "
+                         "plan” instead, or choose a different nickname.")
+                return
+            st.session_state["profile"] = plan.new_profile(lid, nick, int(weeks), weak, group, consent)
+            save_profile()
+            st.rerun()
+    with back_col:
+        with st.container(border=True):
+            st.markdown("### Continue my plan")
+            nick2 = st.text_input("Nickname", key="old_nick", max_chars=30)
+            pin2 = st.text_input("4-digit PIN", key="old_pin", type="password", max_chars=4)
+            if st.button("Continue", type="primary", key="old_go"):
+                found = store().load(storage.learner_id(nick2, pin2))
+                if not found:
+                    st.error("No plan found for that nickname and PIN.")
+                else:
+                    st.session_state["profile"] = found
+                    st.rerun()
+        with st.container(border=True):
+            st.markdown("### Reviewing this project?")
+            st.write("The **reviewer tour** walks through the whole experience in about 15 "
+                     "minutes: a baseline, one practice session with full support, a final "
+                     "attempt, then your progress and reflection. Nothing is saved.")
+            if st.button("Start the reviewer tour", key="tour_go"):
+                start_tour()
+                st.rerun()
+    if not store().online:
+        st.caption("ℹ No database is configured, so plans are kept for this browser session only.")
+
+
+def tour_banner(p: dict):
+    done = p["done"]
+    steps = [("Read how it works", True), ("Baseline", "1" in done), ("Practice", "2" in done),
+             ("Final", "3" in done), ("Progress and reflection", bool(p.get("reflection")))]
+    with st.container(border=True):
+        st.markdown("**Reviewer tour** · " + "  →  ".join(
+            f"{'✔' if ok else '○'} {name}" for name, ok in steps))
+        st.caption("Tip: type short answers and use “I'm ready” to skip the preparation minute. "
+                   "All modes are unlocked and nothing is saved.")
+        c1, c2 = st.columns([2, 1])
+        cmp_view = c1.toggle("Preview the comparison group's version (no template, self-rating or "
+                             "feedback)", value=p.get("group") == "comparison", key="tour_cmp")
+        p["group"] = "comparison" if cmp_view else "full"
+        if c2.button("End the tour", key="tour_end"):
+            sign_out()
+            st.rerun()
+
+
+def page_plan():
+    p = profile()
+    if not p:
+        set_ctx("free")
+        with centered():
+            onboarding()
+        return
+    if p.get("tour"):
+        tour_banner(p)
+    sessions = p["schedule"]
+    n_done = len(p["done"])
+    head, out = st.columns([4, 1])
+    with head:
+        st.title(f"{p['nickname']}'s plan" if not p.get("tour") else "Reviewer tour")
+        st.caption(f"{n_done} of {len(sessions)} sessions done · "
+                   + ("comparison group · " if p.get("group") == "comparison" else "")
+                   + ("saved online" if store().online and not p.get("tour") else "not saved"))
+        st.progress(n_done / len(sessions))
+    with out:
+        if not p.get("tour") and st.button("Sign out", key="sign_out"):
+            sign_out()
+            st.rerun()
+
+    last = st.session_state.get("last_plan_result")
+    if last:
+        s = next(x for x in sessions if x["session"] == last["session"])
+        set_ctx(f"{'tour' if p.get('tour') else 'plan'}{s['session']}", s["kind"], s["session"])
+
+        def next_button():
+            label = "Continue to the next session →" if plan.next_session(p) else "See my results →"
+            if st.button(label, type="primary", key=f"after_{s['session']}"):
+                st.session_state.pop("last_plan_result", None)
+                st.rerun()
+
+        practice_area(last["mode"], cards.get(last["card"]), "typed", on_result=next_button)
+        return
+
+    s = plan.next_session(p)
+    if s is None:
+        plan_complete(p)
+        return
+    mode = plan.session_mode(p, s, UNLOCK_ALL)
+    card = cards.get(s["card"])
+    set_ctx(f"{'tour' if p.get('tour') else 'plan'}{s['session']}", s["kind"], s["session"])
+    with st.container(border=True):
+        c1, c2 = st.columns([3, 1.2], gap="large")
+        with c1:
+            st.markdown(f"### Session {s['session']} · {KIND_LABEL[s['kind']]}")
+            intro = {
+                "baseline": "This first answer shows your starting point. Answer as you would in "
+                            "the exam; there is no template.",
+                "final": "Your final answer, on a card you have not practised. It is compared with "
+                         "your baseline on the Progress page.",
+                "practice": f"Today's card in **{mode}** mode. "
+                            + ("Plan with the template, then answer." if mode == "Build" and not plain()
+                               else "Prepare for one minute, then speak for two."),
+            }[s["kind"]]
+            st.write(intro)
+        with c2:
+            st.markdown("**Answer by**")
+            method = answer_method()
+    practice_area(mode, card, method)
+
+    with st.expander("All sessions in your plan"):
+        theme_names = {t["id"]: t["name"] for t in cards.themes()}
+        st.table([{"Session": x["session"], "Type": KIND_LABEL[x["kind"]],
+                   "Card": f"{theme_names[cards.get(x['card'])['theme']]} · {cards.get(x['card'])['title']}",
+                   "Done": "✔" if str(x["session"]) in p["done"] else ""} for x in sessions])
+
+
+def plan_complete(p: dict):
+    st.success("🎉 You have finished your plan.")
+    if p.get("group") != "comparison":
+        baseline_vs_final(p)
+    reflection_box(p)
+
+
+def baseline_vs_final(p: dict):
+    base, final = plan.baseline_final(p)
+    if not (base and final):
+        return
+    st.markdown("### Baseline and final, compared")
+    rows = []
+    for label, key, fmt in [("Card points covered", "covered", lambda a: f"{a['covered']}/{a['n_points']}"),
+                            ("Points developed", "developed", lambda a: f"{a['developed']}/{a['n_points']}"),
+                            ("Speaking time", "seconds", lambda a: mmss(a["seconds"])),
+                            ("Different linking words", "linking", lambda a: str(a["linking"]))]:
+        diff = final[key] - base[key]
+        sign = "+" if diff > 0 else ("−" if diff < 0 else "")
+        change = sign + (mmss(abs(diff)) if key == "seconds" else str(abs(diff)))
+        rows.append({"Measure": label, "Baseline": fmt(base), "Final": fmt(final), "Change": change})
+    org = {1: "Emerging", 2: "Developing", 3: "Secure"}
+    rows.append({"Measure": "Organization", "Baseline": org[base["levels"]["C"]],
+                 "Final": org[final["levels"]["C"]], "Change": ""})
+    st.table(rows)
+    st.caption("Different cards from the same theme. This is your own change, not a band score.")
+
+
+def reflection_box(p: dict):
+    st.markdown("### Reflection")
+    text = st.text_area("What strategy will you use in the real preparation minute?",
+                        value=p.get("reflection", ""), key="reflection_text", height=120)
+    if st.button("Save my reflection", key="reflection_save"):
+        p["reflection"] = text.strip()
+        save_profile()
+        st.success("Saved.")
+
+
+# --- Progress ---------------------------------------------------------------------------------
 def page_progress():
     with centered():
         st.title("Your progress")
+        p = profile()
+        if p and p.get("group") == "comparison":
+            st.write(f"You have completed **{len(p['done'])} of {len(p['schedule'])}** sessions.")
+            st.caption("In your version of the study, results are shared at the end of the study.")
+            return
         for m in ("Build", "Timed"):
             nxt = MODES[MODES.index(m) + 1]
             n = min(full_coverage_count(m), UNLOCK_AFTER)
             st.caption(f"{m} attempts covering every point: {n}/{UNLOCK_AFTER} to unlock {nxt} mode")
             st.progress(n / UNLOCK_AFTER)
-        attempts = st.session_state.attempts
+        attempts = p["attempts"] if p else [
+            {"card": a["card_id"], "mode": a["mode"], "kind": "free",
+             "input": a.get("answer_meta", {}).get("input", "typed"),
+             "covered": sum(x["covered"] for x in a["points"]), "n_points": len(a["points"]),
+             "seconds": a["metrics"]["length"]["seconds"],
+             "linking": a["metrics"]["linking"]["n_devices"], "levels": a["levels"],
+             "self_rating": a.get("self_rating")} for a in st.session_state.attempts]
         if not attempts:
-            st.write("No attempts yet in this session.")
+            st.write("No attempts yet. Start a study plan or try free practice.")
             return
-        rows = [{
-            "#": i + 1,
-            "Card": a["card_id"],
-            "Mode": a["mode"],
-            "Answer": "spoken" if a.get("answer_meta", {}).get("input") == "spoken" else "typed",
-            "Coverage": f"{sum(p['covered'] for p in a['points'])}/{len(a['points'])}",
-            "Time": mmss(a["metrics"]["length"]["seconds"]),
-            "Linking words": a["metrics"]["linking"]["n_devices"],
-        } for i, a in enumerate(attempts)]
-        st.table(rows)
-        st.caption("Only your own trend is shown — no band scores, points or leaderboards. "
-                   "Progress is kept for this browser session only in this prototype.")
+
+        st.markdown("### Your trend")
+        try:
+            import pandas as pd
+            df = pd.DataFrame({"Attempt": range(1, len(attempts) + 1),
+                               "Card points covered": [a["covered"] for a in attempts],
+                               "Speaking time (min)": [round(a["seconds"] / 60, 2) for a in attempts],
+                               "Different linking words": [a["linking"] for a in attempts]}).set_index("Attempt")
+            c1, c2, c3 = st.columns(3)
+            for col, name in zip((c1, c2, c3), df.columns):
+                with col:
+                    st.caption(name)
+                    st.line_chart(df[[name]], height=180)
+        except Exception:
+            pass
+        match, total = plan.calibration(attempts)
+        if total:
+            st.markdown(f"**Self-assessment:** your own rating matched the tool **{match} of "
+                        f"{total}** times. Matching more often means you are getting better at "
+                        "judging your own answers.")
+        if p:
+            baseline_vs_final(p)
+        kinds = {"baseline": "Baseline", "final": "Final", "practice": "Plan", "free": "Free"}
+        st.markdown("### All attempts")
+        st.table([{"#": i + 1, "Type": kinds.get(a.get("kind"), "Free"), "Card": a["card"],
+                   "Mode": a["mode"], "Answer": a.get("input", "typed"),
+                   "Coverage": f"{a['covered']}/{a['n_points']}", "Time": mmss(a["seconds"]),
+                   "Linking words": a["linking"]} for i, a in enumerate(attempts)])
+        if p and (plan.next_session(p) is None or p.get("reflection")):
+            reflection_box(p)
+        st.caption("Only your own trend is shown — no band scores, points or leaderboards."
+                   + ("" if p else " Start a study plan to keep your progress between visits."))
 
 
 def page_about():
@@ -741,13 +1095,21 @@ def page_about():
             "tends to leave out hesitations such as “um”, so the transcript can look smoother "
             "than the speech."
         )
+        st.write(
+            "**What is saved.** A study plan is saved under a nickname and PIN (hashed, so the "
+            "app never stores the PIN itself). For each attempt it keeps the results only: "
+            "levels, coverage, speaking time, linking words and your self-rating. The text of "
+            "your baseline and final answers is kept only if you agreed to it for the project's "
+            "evaluation. Recordings are never saved."
+        )
         ai_status = "configured" if LLM_CONFIG.get("api_key") else "not configured (rule-based only)"
         rec_status = "available" if CAN_RECORD else "unavailable (typing only)"
+        db_status = "online database" if store().online else "this session only"
         st.caption(f"AI analysis: {ai_status} · Recording: {rec_status} · Grammar engine: "
-                   f"{'spaCy' if rules.spacy_available() else 'basic patterns'}")
+                   f"{'spaCy' if rules.spacy_available() else 'basic patterns'} · Plans saved: {db_status}")
 
 
-PAGES = {"Home": (page_home, "🏠"), "Practice": (page_practice, "🎙️"),
+PAGES = {"Home": (page_home, "🏠"), "My plan": (page_plan, "🗓️"), "Practice": (page_practice, "🎙️"),
          "Progress": (page_progress, "📈"), "About the feedback": (page_about, "ℹ️")}
 
 
@@ -766,7 +1128,7 @@ def main():
         pages = []
         for name, (fn, icon) in PAGES.items():
             page = st.Page(fn, title=name, icon=icon, default=(name == "Home"),
-                           url_path=name.lower().split()[0])
+                           url_path=name.lower().split()[-1])
             PAGE_OBJECTS[name] = page
             pages.append(page)
         st.navigation(pages, position="top").run()
