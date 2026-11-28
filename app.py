@@ -754,7 +754,7 @@ def page_home():
     with centered():
         st.title("IELTS Speaking Simulator")
         st.markdown(
-            "A two-to-three-week study plan for the **Part 2 long turn**: you get a topic card, "
+            "A one-to-three-week study plan for the **Part 2 long turn**: you get a topic card, "
             "plan for one minute, then speak for up to two minutes. After each attempt you get "
             "one to three hints on how your answer was organized, and what to try next."
         )
@@ -838,8 +838,8 @@ def onboarding():
                    "Together they let you continue your plan later, on any device.")
         nick = st.text_input("Nickname", key="new_nick", max_chars=30)
         pin = st.text_input("4-digit PIN", key="new_pin", type="password", max_chars=4)
-        weeks = choice_control("Plan length", [2, 3], key="new_weeks",
-                               format_func=lambda w: f"{w} weeks ({7 * w} sessions)")
+        weeks = choice_control("Plan length", [1, 2, 3], key="new_weeks",
+                               format_func=lambda w: f"{w} week{'s' if w > 1 else ''} ({7 * w} sessions)")
         theme_names = {t["id"]: t["name"] for t in cards.themes()}
         weak = st.multiselect("Your weakest themes (these come up more often)",
                               list(theme_names), format_func=theme_names.get, key="new_weak")

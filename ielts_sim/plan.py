@@ -1,4 +1,4 @@
-"""The study plan: a 2- or 3-week schedule of one card per session.
+"""The study plan: a 1-, 2- or 3-week schedule of one card per session.
 
 Session 1 is a diagnostic Exam-mode attempt (baseline). The last session is a final
 Exam-mode attempt on a new card from the same theme, so the two can be compared. The
