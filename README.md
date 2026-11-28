@@ -1,8 +1,8 @@
 # IELTS Speaking Simulator (CS6460 — Milestone 3)
 
-A two-to-three-week self-study plan for IELTS Speaking Part 2, the two-minute topic-card talk. Learners plan with a note template, speak (record) or type their answer, rate their own answer, and get feedback on how it was organized, with one to three hints. The tool never rewrites the answer, never shows a model answer and never predicts a band score.
+A one-to-three-week self-study plan for IELTS Speaking Part 2, the two-minute topic-card talk. Learners plan with a note template, speak (record) or type their answer, rate their own answer, and get feedback on how it was organized, with one to three hints. The tool never rewrites the answer, never shows a model answer and never predicts a band score.
 
-Milestone 3 adds the learning experience around the tool: onboarding, a 2- or 3-week study plan with a baseline and a final Exam-mode attempt, a progress trend, a reflection, saved progress in an online database, a 15-minute reviewer tour, and a comparison-group version for the evaluation study. Milestone 1 delivered the rubric, nine original topic cards, the app skeleton with typed Build mode, the feedback pipeline and the accuracy-check tooling. Milestone 2 adds recorded answers with Whisper transcription, exam timers, Timed and Exam modes with unlocking, Part 3 discussion questions, version 2 of the AI analysis (after the accuracy check), and changes from peer feedback.
+Milestone 3 adds the learning experience around the tool: onboarding, a 1-, 2- or 3-week study plan with a baseline and a final Exam-mode attempt, a progress trend, a reflection, saved progress in an online database, a 15-minute reviewer tour, and a comparison-group version for the evaluation study. Milestone 1 delivered the rubric, nine original topic cards, the app skeleton with typed Build mode, the feedback pipeline and the accuracy-check tooling. Milestone 2 adds recorded answers with Whisper transcription, exam timers, Timed and Exam modes with unlocking, Part 3 discussion questions, version 2 of the AI analysis (after the accuracy check), and changes from peer feedback.
 
 **Try it online:** https://ielts-speaking-sim.streamlit.app (the first visit after a quiet period may show a "wake up" button and take about a minute to start).
 
@@ -85,7 +85,7 @@ streamlit run app.py
 
 The pages sit in a bar across the top.
 
-- **My plan:** onboarding (Parts 2 and 3, the criteria in plain language, what the tool cannot judge), then *Start a new plan* (nickname, 4-digit PIN, 2 or 3 weeks, weakest themes, optional study code and consent) or *Continue my plan*. Each session offers one card: session 1 is a **baseline** Exam-mode attempt, practice sessions rotate cards (weak themes more often, no card again within three sessions, in the hardest mode unlocked so far), and the last session is a **final** Exam-mode attempt on a new card from the same theme, compared with the baseline. The plan ends with a short reflection. The **Reviewer tour** runs the whole experience in three sessions (about 15 minutes) with everything unlocked and nothing saved, and can preview the comparison group's version.
+- **My plan:** onboarding (Parts 2 and 3, the criteria in plain language, what the tool cannot judge), then *Start a new plan* (nickname, 4-digit PIN, 1, 2 or 3 weeks, weakest themes, optional study code and consent) or *Continue my plan*. Each session offers one card: session 1 is a **baseline** Exam-mode attempt, practice sessions rotate cards (weak themes more often, no card again within three sessions, in the hardest mode unlocked so far), and the last session is a **final** Exam-mode attempt on a new card from the same theme, compared with the baseline. The plan ends with a short reflection. The **Reviewer tour** runs the whole experience in three sessions (about 15 minutes) with everything unlocked and nothing saved, and can preview the comparison group's version.
 - **Home:** explains Part 2, the three modes, what the feedback looks at, and what the tool can't judge, with a **Start practising** button.
 - **Practice:** a setup panel at the top with three steps (**1 · Mode**, **2 · Topic card**, **3 · Answer by** speaking or typing). Below it, the card and your notes are on the left, and the timer and your answer are on the right, so the timer stays in view.
   - **Build mode:** a note template with key words and one detail for each point, plus a speaking order (click the points in the order you will say them). It flags gaps before you answer. No time limit.
@@ -144,7 +144,7 @@ Run these from the project folder with the environment active. Full details are 
 
 ## Evaluation study codes
 
-For the comparison study, set `STUDY_CODE_FULL` and `STUDY_CODE_COMPARISON` in the secrets and give each participant one code. Participants with the comparison code practise the same plan of cards with exam timing, but see no template, no self-rating and no feedback. Both groups' baseline and final answer texts are stored (with consent) for blind scoring.
+For the comparison study, set `STUDY_CODE_FULL` and `STUDY_CODE_COMPARISON` in the secrets and give each participant one code. Participants with the comparison code practise the same plan of cards with exam timing, but see no template, no self-rating and no feedback. Both groups' baseline and final answer texts are stored (with consent) for blind scoring. With consent, the full group's hints from every session are also stored, and learners can look back at them on the Progress page.
 
 ## Deploy online (Streamlit Community Cloud)
 

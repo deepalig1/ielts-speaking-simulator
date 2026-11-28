@@ -844,8 +844,9 @@ def onboarding():
         weak = st.multiselect("Your weakest themes (these come up more often)",
                               list(theme_names), format_func=theme_names.get, key="new_weak")
         code = st.text_input("Study code (only if you were given one)", key="new_code")
-        consent = st.checkbox("I agree that my baseline and final answers (text only, no "
-                              "recordings) are stored to evaluate this project.", key="new_consent")
+        consent = st.checkbox("I agree that my baseline and final answers and the hints from "
+                              "each session (text only, no recordings) are stored to evaluate "
+                              "this project.", key="new_consent")
         if st.button("Create my plan", type="primary", key="new_create"):
             group = "full"
             comparison_code = str(SECRETS.get("STUDY_CODE_COMPARISON", "")).strip().lower()
@@ -1072,6 +1073,15 @@ def page_progress():
                    "Mode": a["mode"], "Answer": a.get("input", "typed"),
                    "Coverage": f"{a['covered']}/{a['n_points']}", "Time": mmss(a["seconds"]),
                    "Linking words": a["linking"]} for i, a in enumerate(attempts)])
+        with_hints = [(i, a) for i, a in enumerate(attempts, start=1) if a.get("hints")]
+        if with_hints:
+            st.markdown("### Your feedback, session by session")
+            for i, a in reversed(with_hints):
+                label = (f"Session {a['session']}" if a.get("session") else f"Attempt {i}")
+                title = cards.get(a["card"])["title"] if a["card"] else ""
+                with st.expander(f"{label} · {kinds.get(a.get('kind'), 'Free')} · {a['mode']} · {title}"):
+                    for h in a["hints"]:
+                        st.markdown(f"- 💡 {h}")
         if p and (plan.next_session(p) is None or p.get("reflection")):
             reflection_box(p)
         st.caption("Only your own trend is shown — no band scores, points or leaderboards."
@@ -1098,9 +1108,10 @@ def page_about():
         st.write(
             "**What is saved.** A study plan is saved under a nickname and PIN (hashed, so the "
             "app never stores the PIN itself). For each attempt it keeps the results only: "
-            "levels, coverage, speaking time, linking words and your self-rating. The text of "
-            "your baseline and final answers is kept only if you agreed to it for the project's "
-            "evaluation. Recordings are never saved."
+            "levels, coverage, speaking time, linking words and your self-rating. If you agreed "
+            "to take part in the project's evaluation, it also keeps the text of your baseline "
+            "and final answers and the hints from each session, so you can look back at them "
+            "on the Progress page. Recordings are never saved."
         )
         ai_status = "configured" if LLM_CONFIG.get("api_key") else "not configured (rule-based only)"
         rec_status = "available" if CAN_RECORD else "unavailable (typing only)"

@@ -123,8 +123,9 @@ def session_mode(profile: dict, session: dict, unlock_all: bool = False) -> str:
 
 
 def attempt_summary(fb: dict, mode: str, kind: str, session: int | None, store_text: bool) -> dict:
-    """What is saved for each attempt: results only, plus the answer text for the baseline
-    and final attempts when the learner agreed to the study (needed for blind scoring)."""
+    """What is saved for each attempt: results only. When the learner agreed to the study,
+    also the answer text for the baseline and final attempts (needed for blind scoring) and
+    the hints shown after every attempt."""
     meta = fb.get("answer_meta", {}) or {}
     out = {
         "ts": now_iso(),
@@ -147,6 +148,10 @@ def attempt_summary(fb: dict, mode: str, kind: str, session: int | None, store_t
                         for r in fb["part3"]]
     if store_text and kind in ("baseline", "final"):
         out["answer_text"] = fb.get("answer_text", "")
+    if store_text:
+        # The hints can quote the answer, so they are kept only with consent. They let the
+        # learner look back at past feedback on the Progress page.
+        out["hints"] = list(fb.get("hints") or [])
     return out
 
 
