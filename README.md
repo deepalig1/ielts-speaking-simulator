@@ -1,10 +1,15 @@
-# IELTS Speaking Simulator (CS6460 — Milestone 3)
+# IELTS Speaking Simulator (CS6460 Final Project)
 
-A one-to-three-week self-study plan for IELTS Speaking Part 2, the two-minute topic-card talk. Learners plan with a note template, speak (record) or type their answer, rate their own answer, and get feedback on how it was organized, with one to three hints. The tool never rewrites the answer, never shows a model answer and never predicts a band score.
+A one-to-three-week self-study experience for IELTS Speaking Part 2, the two-minute topic-card talk, built for adult candidates who know enough English but struggle to organize a two-minute answer. Learners plan with a note template, speak (record) or type their answer, rate their own answer, and get feedback on how it was organized, with one to three specific hints. Support fades over three modes (Build, Timed, Exam) as they improve. The tool never rewrites the answer, never shows a model answer and never predicts a band score.
 
-Milestone 3 adds the learning experience around the tool: onboarding, a 1-, 2- or 3-week study plan with a baseline and a final Exam-mode attempt, a progress trend, a reflection, saved progress in an online database, a 15-minute reviewer tour, and a comparison-group version for the evaluation study. Milestone 1 delivered the rubric, nine original topic cards, the app skeleton with typed Build mode, the feedback pipeline and the accuracy-check tooling. Milestone 2 adds recorded answers with Whisper transcription, exam timers, Timed and Exam modes with unlocking, Part 3 discussion questions, version 2 of the AI analysis (after the accuracy check), and changes from peer feedback.
+**Try it online:** https://ielts-speaking-sim.streamlit.app (the first visit after a quiet period may show a "wake up" button and take about a minute to start). No account is needed. To see the whole experience in about 15 minutes, click **Reviewer tour** on the Home page.
 
-**Try it online:** https://ielts-speaking-sim.streamlit.app (the first visit after a quiet period may show a "wake up" button and take about a minute to start).
+## How the project fits together
+
+- **Learning technology:** the Part 2 simulator: topic cards, a note template, exam timers, spoken answers transcribed with Whisper (or typed answers), and feedback from rule-based checks plus a constrained AI analysis that must quote the answer as evidence.
+- **Learning experience:** a 1-, 2- or 3-week study plan (**My plan**) with onboarding, one card a day, weak themes revisited more often, and modes that unlock as the learner covers every point on the card. The **Reviewer tour** runs the same plan in three sessions.
+- **Assessments, built into the experience:** a baseline Exam-mode answer at the start and a final Exam-mode answer on a new card at the end, compared side by side; feedback on coverage, development, organization and linking after every answer; a self-rating before each piece of feedback, compared with the tool's view; and a closing reflection.
+- **Evaluation:** a one-week pilot in which four people who have taken IELTS completed the full plan, with blind human scoring of their baseline and final answers and start and end surveys. See [Evaluation](#evaluation) below.
 
 ## Requirements
 
@@ -85,22 +90,22 @@ streamlit run app.py
 
 The pages sit in a bar across the top.
 
-- **My plan:** onboarding (Parts 2 and 3, the criteria in plain language, what the tool cannot judge), then *Start a new plan* (nickname, 4-digit PIN, 1, 2 or 3 weeks, weakest themes, optional study code and consent) or *Continue my plan*. Each session offers one card: session 1 is a **baseline** Exam-mode attempt, practice sessions rotate cards (weak themes more often, no card again within three sessions, in the hardest mode unlocked so far), and the last session is a **final** Exam-mode attempt on a new card from the same theme, compared with the baseline. The plan ends with a short reflection. The **Reviewer tour** runs the whole experience in three sessions (about 15 minutes) with everything unlocked and nothing saved, and can preview the comparison group's version.
-- **Home:** explains Part 2, the three modes, what the feedback looks at, and what the tool can't judge, with a **Start practising** button.
-- **Practice:** a setup panel at the top with three steps (**1 · Mode**, **2 · Topic card**, **3 · Answer by** speaking or typing). Below it, the card and your notes are on the left, and the timer and your answer are on the right, so the timer stays in view.
+- **Home:** explains the plan in four steps (baseline, daily sessions, final, reflection), the three modes, and what the tool can't judge, with buttons for **Start my study plan**, **Reviewer tour (15 min)** and **Free practice**.
+- **My plan:** onboarding (Parts 2 and 3, the criteria in plain language, what the tool cannot judge), then *Start a new plan* (nickname, 4-digit PIN, 1, 2 or 3 weeks, weakest themes, optional study code and consent) or *Continue my plan*. Each session offers one card: session 1 is a **baseline** Exam-mode attempt, practice sessions rotate cards (weak themes more often, no card again within three sessions, in the hardest mode unlocked so far), and the last session is a **final** Exam-mode attempt on a new card from the same theme, compared with the baseline. The plan ends with a short reflection. The **Reviewer tour** runs the whole experience in three sessions (about 15 minutes) with everything unlocked and nothing saved, and can preview the comparison version (blank notes, no self-rating, no feedback).
+- **Practice:** free practice on any card, outside a plan. A setup panel at the top has three steps (**1 · Mode**, **2 · Topic card**, **3 · Answer by** speaking or typing). Below it, the card and your notes are on the left, and the timer and your answer are on the right, so the timer stays in view.
   - **Build mode:** a note template with key words and one detail for each point, plus a speaking order (click the points in the order you will say them). It flags gaps before you answer. No time limit.
   - **Timed mode** (unlocks after two Build attempts that cover every point): the same template, with a one-minute preparation timer and a two-minute speaking window. The timer changes colour: blue (preparing), green (speaking), orange (15-second grace period), red (time is up). **I'm ready** skips the rest of the preparation time. Recordings are cut at 2:00 (counted from when you press record), and typed answers are saved and locked when the grace period ends.
   - **Exam mode** (unlocks after two such Timed attempts): blank notes instead of the template, real timing, then three Part 3 discussion questions with light, unscored feedback (reason, example, other point of view).
   - Before feedback, you rate your own answer. Feedback leads with one to three hints, then compares your rating with the tool's. Full results, the transcript and language information (including speaking rate and pauses for recorded answers) are folded underneath.
-- **Progress:** your trend in card points covered, speaking time and linking words; how often your self-rating matched the tool; baseline compared with final; and every attempt. No scores or rankings.
-- **About the feedback:** how the feedback maps to the IELTS criteria, how recordings are handled, and whether AI analysis and recording are on.
+- **Progress:** your trend in card points covered, speaking time and linking words; how often your self-rating matched the tool; baseline compared with final; every attempt; and, for learners who agreed to the study, the hints from each session. No scores or rankings.
+- **About the feedback:** how the feedback maps to the IELTS criteria, what is saved, how recordings are handled, and whether AI analysis, recording and the online database are on.
 
-Recordings are held in memory only: they are cut to the time limit, sent to Whisper, and dropped. Only the transcript is kept for the session.
+Recordings are held in memory only: they are cut to the time limit, sent to Whisper, and dropped. Plans store results only (levels, coverage, speaking time, linking words, self-ratings); the text of the baseline and final answers and the session hints are stored only with the learner's consent.
 
 ## Project layout
 
 ```
-app.py                     Streamlit app (Home, Practice, Progress, About)
+app.py                     Streamlit app (Home, My plan, Practice, Progress, About)
 ielts_sim/
   cards.py                 loads the topic cards
   rubric.py                rubric levels and thresholds
@@ -114,7 +119,7 @@ ielts_sim/
   storage.py               learner profiles in Supabase (session-only fallback)
 data/task_cards.json       9 original cards (People, Places, Experiences) + Part 3 questions
 docs/rubric.md             human-readable rubric
-docs/milestone1_report.md  short status write-up
+docs/milestone1_report.md  early status write-up (Milestone 1)
 accuracy_check/            test answers, scoring page, hand scores, agreement script,
                            RESULTS.md (v1 vs v2) and saved runs
 .streamlit/secrets.toml.example   template for your own secrets.toml (never commit the real one)
@@ -142,9 +147,18 @@ Run these from the project folder with the environment active. Full details are 
 
 `accuracy_check/RESULTS.md` records the version 1 and version 2 results and what changed between them. Saved AI responses in `accuracy_check/runs/` are reused, so rerunning the same prompt and model costs nothing.
 
-## Evaluation study codes
+## Evaluation
 
-For the comparison study, set `STUDY_CODE_FULL` and `STUDY_CODE_COMPARISON` in the secrets and give each participant one code. Participants with the comparison code practise the same plan of cards with exam timing, but see no template, no self-rating and no feedback. Both groups' baseline and final answer texts are stored (with consent) for blind scoring. With consent, the full group's hints from every session are also stored, and learners can look back at them on the Progress page.
+**The pilot.** Four adults who had taken IELTS (three with a last speaking band of 7 or higher) each completed a 1-week plan: a baseline, five practice sessions and a final, all spoken. A fifth tester did not start in time. They also filled in start and end surveys. Two findings shape how the results should be read: every tester did the whole plan in one sitting of 15 to 36 minutes rather than one session a day, and their strong starting level left little room to improve.
+
+**Results in brief.** On the author's blind scoring of the baseline and final answers (coverage + development + organization, 3 to 9), three of the four testers improved, with a median gain of 3 points; the fourth started at the maximum. The app's own scores showed a smaller median gain of 1 point and matched the human levels on 15 of 24 criterion scores. In the end survey, testers rated the specific hints, the step from Build to Timed mode and ease of use at a median of 5 out of 5, and asked for examples of how to improve an answer. Full details are in the evaluation document submitted with the project.
+
+**Study codes.** Set these in the secrets and give participants a code:
+
+- `STUDY_CODE_FULL`: the full experience. Entering it requires the consent box, which stores the baseline and final answer texts (for blind scoring) and the hints from each session. The pilot used this code.
+- `STUDY_CODE_COMPARISON`: for a future two-group study. Participants practise the same plan of cards with exam timing, but see no template, no self-rating and no feedback. Leave it empty if you are not running a comparison.
+
+Learner records can be exported from Supabase (Table Editor, then **learners**, then **Export to CSV**); each row's `data` column holds the plan, every attempt's results and, with consent, the answer texts and hints.
 
 ## Deploy online (Streamlit Community Cloud)
 
@@ -157,6 +171,7 @@ For the comparison study, set `STUDY_CODE_FULL` and `STUDY_CODE_COMPARISON` in t
    LLM_MODEL = "gpt-4o-mini"
    SUPABASE_URL = "https://your-project.supabase.co"
    SUPABASE_KEY = "your-secret-key"
+   STUDY_CODE_FULL = "your-study-code"   # optional
    ```
    Leave out `UNLOCK_ALL_MODES` so learners unlock modes as designed.
 5. Deploy. The first build takes about five minutes. Every later push to `main` redeploys automatically.
